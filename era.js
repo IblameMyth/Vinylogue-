@@ -48,17 +48,19 @@ const paint=e=>{if(!(e instanceof HTMLElement)||e.dataset.th||/^(CANVAS|IMG|IFRA
  if(!t)return;e.dataset.th=1;e.classList.add(...t.split(' '));
  if(t==='th-record'){const box=e.parentElement;if(getComputedStyle(box).position==='static')box.style.position='relative';
   const a=document.createElement('div');a.className='th-arm';a.dataset.th=1;a.innerHTML=arm;a.style.left=e.offsetLeft+w-48+'px';a.style.top=e.offsetTop-20+'px';box.append(a)}};
-let queued=false;const run=()=>{queued=false;const d=document.documentElement;d.dataset.era=document.querySelector('.model-pick [aria-pressed=true]')?.dataset.m||'modern';
- d.classList.toggle('spinning',/pause/i.test(document.getElementById('play')?.textContent||''));document.body.querySelectorAll('*').forEach(paint)};
-const soon=()=>{if(!queued){queued=true;setTimeout(run,300)}};
-new MutationObserver(soon).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed','class','hidden','open']});
+/* only look at what changed, and do it before the next frame so the old look never shows */
+const pending=new Set();let queued=false;
+const flush=()=>{queued=false;const d=document.documentElement;d.dataset.era=document.querySelector('.model-pick [aria-pressed=true]')?.dataset.m||'modern';
+ d.classList.toggle('spinning',/pause/i.test(document.getElementById('play')?.textContent||''));
+ for(const root of pending){if(!root.isConnected)continue;paint(root);root.querySelectorAll('*').forEach(paint)}pending.clear()};
+const soon=root=>{pending.add(root instanceof Element?root:document.body);if(!queued){queued=true;requestAnimationFrame(flush)}};
+new MutationObserver(list=>{for(const m of list)if(m.type==='attributes')soon(m.target);else for(const n of m.addedNodes)if(n instanceof Element)soon(n);else if(m.target.id==='play')soon(m.target)})
+ .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','hidden','open']});
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* spotlight that follows the pointer across a card */
-addEventListener('pointermove',e=>{const c=e.target.closest?.('.th-card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')},{passive:true});
+if(matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{const c=e.target.closest?.('.th-card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')},{passive:true});
 /* ripple on every key */
 addEventListener('pointerdown',e=>{if(calm||!e.target.closest?.('.th-key'))return;const d=document.createElement('i');d.dataset.th=1;d.style.cssText=`position:fixed;z-index:9999;pointer-events:none;width:16px;height:16px;border-radius:50%;border:2px solid #f0d18a;left:${e.clientX-8}px;top:${e.clientY-8}px`;document.body.append(d);d.animate([{transform:'scale(1)',opacity:1},{transform:'scale(4)',opacity:0}],450).onfinish=()=>d.remove()},true);
-/* cards rise into place as they scroll into view */
-const seen=new WeakSet(),io=new IntersectionObserver(a=>a.forEach(x=>{if(!x.isIntersecting)return;io.unobserve(x.target);x.target.animate([{opacity:0,translate:'0 26px'},{opacity:1,translate:'0 0'}],{duration:550,easing:'ease-out'})}));
-if(!calm)new MutationObserver(()=>document.querySelectorAll('.th-card:not(header)').forEach(c=>{if(!seen.has(c)){seen.add(c);io.observe(c)}})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-addEventListener('load',soon);setTimeout(soon,1200);run();
+addEventListener('load',()=>soon());setTimeout(soon,1200);
+pending.add(document.body);flush();document.documentElement.classList.add('th-ready');
 })();

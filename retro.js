@@ -361,6 +361,8 @@ for(const root of[G,P,H])root.traverse(o=>{const p=o.geometry?.parameters;if(!o.
   c.set(...[v.x,v.y,v.z].map((x,n)=>Math.max(rad-half[n],Math.min(half[n]-rad,x))));
   v.sub(c).normalize();nor.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(rad).add(c);pos.setXYZ(i,v.x,v.y,v.z)}
  g.parameters.widthSegments=g.parameters.heightSegments=g.parameters.depthSegments=8;o.geometry=g});
+/* phones: fewer pixels to draw, far smoother */
+if(matchMedia('(pointer:coarse)').matches)R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const held=[];for(const root of[G,P,H])root.traverse(o=>{if(o.isMesh&&o.material.color)held.push([o,o.material,o.material.color.clone(),o.material.emissive?.clone()])});
 const keep=()=>{for(const[o,m,c,e]of held){o.material=m;m.color.copy(c);if(e)m.emissive.copy(e)}};
 /* re-applied right before every frame is drawn, so nothing can get in after it */
