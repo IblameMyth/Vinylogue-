@@ -142,7 +142,7 @@ lids.push([top,[-3.9,3.9].map(x=>add(new T.TubeGeometry(new T.LineCurve3(new T.V
 let mode='modern';const modernKeys=keys.slice(),sets={modern:modernKeys},arms={};
 for(const[id,root,metal,y]of[['retro',G,std({color:0xb58a43,metalness:1,roughness:.3}),0],['case',P,std({color:0xd8dadd,metalness:1,roughness:.18}),0],['hifi',H,std({color:0xd8dadd,metalness:1,roughness:.2}),0]]){
  const list=sets[id]=id==='hifi'?hifiKeys:[];
- for(const[act,x,z,r]of id!=='case'?[]:[['play',3.55,2.15,.46],['next',3.7,-.05,.38],['mute',3.7,1.02,.38],['33',2.1,2.68,.3],['45',2.85,2.68,.3]]){
+ for(const[act,x,z,r]of id==='retro'?[['play',3.55,2.15,.46]]:id!=='case'?[]:[['play',3.55,2.15,.46],['next',3.7,-.05,.38],['mute',3.7,1.02,.38],['33',2.1,2.68,.3],['45',2.85,2.68,.3]]){
   add(new T.CylinderGeometry(r+.06,r+.1,.1,40),metal,x,y+.05,z,root);
   const k=add(new T.CylinderGeometry(r,r,.24,40),metal.clone(),x,y+.2,z,root);k.userData.act=act;list.push(k);
   add(new T.CircleGeometry(r*.86,40),face(act),0,.122,0,k).rotation.x=-Math.PI/2}
@@ -179,22 +179,28 @@ for(const n of['pointerup','pointercancel'])R.domElement.addEventListener(n,()=>
 (function turnParts(){requestAnimationFrame(turnParts);for(const[k,axis,d]of spin)k.rotation[axis]=d*(volume.value-.5)*4.7})();
 /* the Lid button also swings the 80s and 2000s lids; the modern lid keeps its own handler */
 let shut=0,swing=0;addEventListener('click',e=>{if(e.target.closest?.('#lid'))shut=1-shut},true);
-let down=null;const lr=new T.Raycaster(),lp=new T.Vector2();
-addEventListener('pointerdown',e=>down=e.target===R.domElement?[e.clientX,e.clientY]:null,true);
-addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
- const r=R.domElement.getBoundingClientRect();lp.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);S.updateMatrixWorld();lr.setFromCamera(lp,C);
- const hit=lr.intersectObjects([G,P,H].filter(g=>g.visible),true)[0];
- for(let o=hit?.object;o;o=o.parent)if(lids.some(l=>l[0]===o)){$('lid').click();break}},true);
-(function hinge(){requestAnimationFrame(hinge);swing+=(shut-swing)*.12;if(Math.abs(shut-swing)<.002)swing=shut;
+/* grab the lid with the mouse or a finger: drag down to close, up to open, or just click it */
+let drag=null;const lr=new T.Raycaster(),lp=new T.Vector2();
+const onLid=e=>{if(e.target!==R.domElement)return false;const r=R.domElement.getBoundingClientRect();lp.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);S.updateMatrixWorld();lr.setFromCamera(lp,C);
+ const hit=lr.intersectObjects([G,P,H].filter(g=>g.visible),true).find(h=>h.object.visible);
+ for(let o=hit?.object;o;o=o.parent)if(lids.some(l=>l[0]===o))return true;return false};
+addEventListener('pointerdown',e=>{if(e.button||!onLid(e))return;e.stopPropagation();R.domElement.setPointerCapture(e.pointerId);drag={y:e.clientY,from:swing,at:swing,moved:false}},true);
+addEventListener('pointermove',e=>{if(!drag){if(!e.buttons&&onLid(e))R.domElement.style.cursor='grab';return}e.stopPropagation();const d=e.clientY-drag.y;
+ if(Math.abs(d)>5)drag.moved=true;if(drag.moved){drag.at=Math.max(0,Math.min(1,drag.from+d/220));R.domElement.style.cursor='grabbing'}},true);
+const drop=e=>{if(!drag)return;e.stopPropagation();const{at,from,moved}=drag;drag=null;R.domElement.style.cursor='';
+ /* a short pull is enough: settle in the direction it was dragged */
+ const want=!moved?1-shut:at-from>.15?1:at-from<-.15?0:shut;if(want!==shut)$('lid').click()};
+addEventListener('pointerup',drop,true);addEventListener('pointercancel',drop,true);
+(function hinge(){requestAnimationFrame(hinge);if(drag&&drag.moved)swing=drag.at;else{swing+=(shut-swing)*.12;if(Math.abs(shut-swing)<.002)swing=shut}
  for(const[g,stays,a,b]of lids){const[r,y,l,d]=a.map((v,i)=>v+(b[i]-v)*swing);g.rotation.x=r;g.position.y=y;g.scale.y=l;g.scale.z=d;stays.forEach(s=>s.visible=swing<.05)}})();
 /* one material story per era; the modern deck is left exactly as it was */
 {
 /* straight, quiet veneer grain */
 const veneer=(base,dark,light)=>{const t=tex(1024,1024,g=>{g.fillStyle=base;g.fillRect(0,0,1024,1024);const r=(a,b)=>a+Math.random()*(b-a);
- const line=(y,w,c,al)=>{g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let x=0;x<=1024;x+=32){const v=y+9*Math.sin(x/1024*6.283+y/170)+3*Math.sin(x/1024*18.85+y/90);x?g.lineTo(x,v):g.moveTo(x,v)}g.stroke()};
+ const line=(y,w,c,al)=>{g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;const ph=y/1024*6.283;for(const o of[-1024,0,1024]){g.beginPath();for(let x=0;x<=1024;x+=16){const v=y+o+14*Math.sin(x/1024*6.283+ph)+4*Math.sin(x/1024*18.85+ph*3)+26*Math.exp(-Math.pow((x-512)/170,2))*Math.sin(ph*2);x?g.lineTo(x,v):g.moveTo(x,v)}g.stroke()}};
  for(let i=0;i<90;i++)line(r(0,1024),r(10,46),Math.random()<.5?dark:light,r(.08,.2));
  for(let i=0;i<700;i++)line(r(0,1024),r(.6,2.4),Math.random()<.8?dark:light,r(.12,.4));
- g.fillStyle=dark;for(let i=0;i<9000;i++){g.globalAlpha=r(.15,.5);g.fillRect(r(0,1024),r(0,1024),r(3,12),1)}});return t};
+ g.fillStyle=dark;for(let i=0;i<9000;i++){g.globalAlpha=r(.15,.5);g.fillRect(r(0,1024),r(0,1024),r(3,12),1)}});t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
 const skin=(m,o)=>{if(o.color!==undefined)m.color.set(o.color);delete o.color;Object.assign(m,o);m.needsUpdate=true};
 /* 60s: deep French-polished mahogany */
 skin(oak,{color:0xffffff,map:veneer('#4e1b10','#180603','#8a3a1e'),roughness:.32,clearcoat:1,clearcoatRoughness:.08});
@@ -211,12 +217,43 @@ const front=H.children.find(o=>o.geometry.parameters&&o.geometry.parameters.widt
 skin(front.material,{metalness:.55,roughness:.36,map:brushed(1024,688,g=>{g.fillStyle='#07100d';g.fillRect(70,50,884,170);g.textAlign='center';g.font='24px sans-serif';g.fillStyle='#7ff0c0';
  ['88','92','96','100','104','108'].forEach((t,i)=>{g.fillText(t,160+i*110,180);for(let n=0;n<5;n++)g.fillRect(130+i*110+n*16,110,3,n?22:40)});g.fillStyle='#ff5a36';g.fillRect(480,70,6,140);
  g.fillStyle='#141416';g.font='600 26px sans-serif';g.fillText('SPEED',190,262);g.fillText('MUTE',834,262);g.fillText('VOLUME',512,262);g.font='italic 700 34px serif';g.fillText('Vinylogue',512,647)})});
+/* 80s: honey teak case with an aluminium motor board and a leather handle */
+const teak=veneer('#845430','#3c200c','#ab7a4c'),wrap=std({color:0xffffff,map:teak,bumpMap:teak,bumpScale:.008,roughness:.34,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:.7});
+const tan=std({color:0x4a2614,roughness:.55,clearcoat:.3});
+const alu=std({color:0xffffff,map:brushed(512,512),metalness:.8,roughness:.38});
+const old=new Set(hide);P.traverse(o=>{if(!o.isMesh)return;if(o.material===deck)o.material=alu;else if(old.has(o.material))o.material=o.geometry.type==='TubeGeometry'?tan:wrap;
+ else if(o.geometry.parameters?.width===.11&&o.geometry.parameters.depth===.012)o.visible=false});
+for(const m of[oak,walnut])m.isTexture||Object.assign(m,{bumpMap:m.map,bumpScale:.008,needsUpdate:true});
+/* one grain scale on every wooden face */
+const grained=new Set([walnut,teak,oak.map]);for(const root of[G,P,H])root.traverse(o=>{const g=o.geometry;if(!o.isMesh||g.type!=='BoxGeometry'||!grained.has(o.material.map))return;
+ const{width:w,height:h,depth:d}=g.parameters,u=g.attributes.uv,sz=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let i=0;i<u.count;i++){const[a,b]=sz[i>>2];u.setXY(i,u.getX(i)*a/7,u.getY(i)*b/7)}});
+/* machined controls: chamfered caps, knurled knobs, engraved symbols */
+const cap=r=>new T.LatheGeometry([[0,-.12],[r,-.12],[r,.065],[r*.95,.105],[r*.88,.12],[r*.7,.116],[0,.112]].map(p=>new T.Vector2(...p)),64);
+const knurl=(r,h)=>{const n=96,g=new T.CylinderGeometry(r,r,h,n),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),j=Math.round((Math.atan2(x,z)/6.283+1)*n);if(j%2&&Math.hypot(x,z)>r*.5){a.setX(i,x*.94);a.setZ(i,z*.94)}}const f=g.toNonIndexed();f.computeVertexNormals();return f};
+const symbol=(act,ink)=>tex(256,256,g=>{g.fillStyle=g.strokeStyle=ink;g.lineWidth=12;g.lineCap='round';const tri=(x,w)=>{g.beginPath();g.moveTo(x,82);g.lineTo(x+w,128);g.lineTo(x,174);g.fill()};
+ if(act==='play'){tri(58,72);g.fillRect(148,82,20,92);g.fillRect(184,82,20,92)}else if(act==='next'){tri(58,64);tri(122,64);g.fillRect(186,82,16,92)}
+ else if(act==='mute'){g.fillRect(56,104,32,48);g.beginPath();g.moveTo(88,104);g.lineTo(132,70);g.lineTo(132,186);g.lineTo(88,152);g.fill();g.beginPath();g.moveTo(156,100);g.lineTo(208,156);g.moveTo(208,100);g.lineTo(156,156);g.stroke()}
+ else{g.font='700 116px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(act,128,132)}});
+const mark=(mesh,act,ink)=>{mesh.material=std({map:symbol(act,ink),transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-2})};
+const ivory=std({color:0xe9dfc4,roughness:.22,clearcoat:1,clearcoatRoughness:.08}),ox=std({color:0x6e1612,roughness:.22,clearcoat:1,clearcoatRoughness:.08}),satin=std({color:0xd2d4d6,metalness:1,roughness:.3});
+for(const k of[...sets.retro,...sets.case,...hifiKeys]){const inCase=!hifiKeys.includes(k),act=k.userData.act,face=k.children.find(c=>c.geometry.type!=='BoxGeometry');
+ if(k.geometry.type==='CylinderGeometry'){const r=k.geometry.parameters.radiusBottom;k.geometry=cap(r);k.material=inCase?(act==='play'?ox:ivory):satin;k.children.forEach(c=>{if(c!==face)c.visible=false});
+  const ring=add(new T.TorusGeometry(r+.025,.028,12,64),satin,0,-.1,0,k);ring.rotation.x=Math.PI/2}
+ else{const s=new T.Shape(),w=.47,h=.18,c=.07;s.moveTo(-w+c,-h);s.lineTo(w-c,-h);s.quadraticCurveTo(w,-h,w,-h+c);s.lineTo(w,h-c);s.quadraticCurveTo(w,h,w-c,h);s.lineTo(-w+c,h);s.quadraticCurveTo(-w,h,-w,h-c);s.lineTo(-w,-h+c);s.quadraticCurveTo(-w,-h,-w+c,-h);
+  k.geometry=new T.ExtrudeGeometry(s,{depth:.16,bevelThickness:.03,bevelSize:.03,bevelSegments:4}).translate(0,0,-.08);k.material=satin;face.geometry=new T.PlaneGeometry(.38,.38)}
+ mark(face,act,inCase&&act==='play'?'#f4ead2':!inCase&&act==='play'?'#a01912':'#1b1612')}
+for(const k of vols){if(k.userData.crank){const grip=k.children.find(c=>c.geometry.parameters?.height===.7);if(grip&&grip.parent.parent.parent===G){
+   grip.geometry=new T.LatheGeometry([[0,-.36],[.13,-.36],[.16,-.3],[.13,-.2],[.19,.02],[.21,.18],[.16,.31],[.08,.36],[0,.37]].map(p=>new T.Vector2(...p)),48);grip.material=wrap;grip.rotation.x=Math.PI/2}continue}
+ const body=k.children[0],r=body.geometry.parameters.radiusBottom,m=body.material;body.geometry=knurl(r,.34);
+ add(new T.CylinderGeometry(r*.72,r*.76,.05,48),m,0,.35,0,k);k.children[1].position.y=.38;k.children[1].scale.set(.6,1,.8)}
 /* reflections for the three older players only */
 const room=new T.Scene();room.background=new T.Color(0x2a2623);
 for(const[x,y,z,w,h,i]of[[0,9,2,9,6,1.3],[-9,3,3,2,8,1.5],[9,4,-1,3,7,.9],[0,2,10,10,3,.5]]){const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:2}));q.position.set(x,y,z);q.lookAt(0,0,0);room.add(q)}
 const env=new T.PMREMGenerator(R).fromScene(room,.02).texture;
 for(const root of[G,P,H])root.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial){m.envMap=env;m.needsUpdate=true}});
 }
+/* the 60s player keeps only what is built here: crank, volume and Play */
+const own60=new Set(G.children);(function only60(){requestAnimationFrame(only60);for(const o of G.children)if(!own60.has(o))o.visible=false})();
 /* switch between the models: scale, height and floor level for each */
 const models={modern:[null,1,0,-1],retro:[G,.88,.3,-2.71],case:[P,.95,-.35,-1.42],hifi:[H,.87,1.15,-3.21]};
 let hidden=[];
