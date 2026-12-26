@@ -65,7 +65,7 @@ const gold=mat(0xd9a441,.25,.9),glowMat=c=>new THREE.MeshBasicMaterial({color:c}
 const strobe=new THREE.Group();strobe.position.set(-1,0,0);S.add(strobe);
 const dot=new THREE.SphereGeometry(.022,8,8),orange=glowMat(0xff7a3d);
 for(let i=0;i<96;i++){const a=i/96*6.283;add(dot,orange,Math.cos(a)*2.85,.07,Math.sin(a)*2.85,strobe).castShadow=false}
-ring(2.5,.008,glowMat(0x62dcff),0,.042,0,record);ring(.98,.012,gold,0,.05,0,record);
+
 const rim=new THREE.CatmullRomCurve3(shape.getSpacedPoints(120).slice(0,-1).map(p=>new THREE.Vector3(p.x*1.012,.02,-p.y*1.016)),true);
 add(new THREE.TubeGeometry(rim,240,.022,8,true),glowMat(0xb9a6ff));
 for(const x of[-3.95,3.95])for(const z of[-2.85,2.85]){add(cyl(.09,.04),metal,x,.02,z);add(box(.11,.01,.02),black,x,.045,z)}

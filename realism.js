@@ -23,23 +23,43 @@ S.traverse(o=>{if(o.isMesh&&o.geometry===bodyGeo)o.material=[
 /* brushed aluminium everywhere the shared metal is used */
 Object.assign(metal,{roughnessMap:brush,roughness:.45,metalness:1,envMapIntensity:1.1});metal.color.set(0xd4d6da);metal.needsUpdate=true;
 for(const k of keys){k.material.metalness=1;k.material.roughness=.3}
-/* pressed vinyl: lead-in, track bands, dead wax; reflections stay still while it spins */
-const TAU=Math.PI*2,ringAt=(g,r,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(1024,1024,r,0,TAU);g.stroke()};
-const press=make(2048,2048,g=>{g.fillStyle='#0a0a0b';g.fillRect(0,0,2048,2048);
- for(let r=420,v=14;r<988;r+=2.4){v=Math.max(7,Math.min(30,v+(Math.random()-.5)*7));ringAt(g,r,1.2,`rgb(${v+9},${v+9},${v+11})`)}
- for(const r of[548,671,790,884])ringAt(g,r,9,'#050506');
- for(const r of[372,388,405])ringAt(g,r,1.5,'#242427');
- ringAt(g,1000,3,'#2c2c30');ringAt(g,1016,14,'#141416')},1);
-grooves.dispose();
-/* fixed light fans over the grooves */
-const sheen=make(1024,1024,g=>{const c=g.createConicGradient(0,512,512);
- for(const[p,a]of[[0,0],[.08,.05],[.12,.3],[.16,.05],[.25,0],[.5,0],[.58,.04],[.62,.22],[.66,.04],[.75,0],[1,0]])c.addColorStop(p,`rgba(215,225,255,${a})`);
- g.fillStyle=c;g.fillRect(0,0,1024,1024);
- for(let r=185;r<500;r+=2){g.strokeStyle=`rgba(0,0,0,${Math.random()*.6})`;g.lineWidth=1;g.beginPath();g.arc(512,512,r,0,TAU);g.stroke()}},1);
-const fan=new THREE.Mesh(new THREE.RingGeometry(.94,2.54,128),new THREE.MeshBasicMaterial({map:sheen,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
-fan.rotation.x=-Math.PI/2;fan.position.set(-1,.331,0);S.add(fan);
-/* glossy vinyl with fine grooves */
-face.material=new THREE.MeshPhysicalMaterial({map:press,bumpMap:press,bumpScale:.008,roughness:.34,metalness:.2,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.55});
+/* real vinyl: grooves reflect light anisotropically, so two soft fans of light stay put while the disc turns */
+const N=2048,prof=document.createElement('canvas');prof.width=N;prof.height=1;
+const pg=prof.getContext('2d'),IN=.95,OUT=2.58,px=r=>(r-IN)/(OUT-IN)*N;
+/* red = groove cut depth, green = smooth band (lead-in, track gaps, dead wax) */
+for(let x=0,v=150;x<N;x++){v=Math.max(70,Math.min(235,v+(Math.random()-.5)*46));pg.fillStyle=`rgb(${v|0},0,0)`;pg.fillRect(x,0,1,1)}
+const smooth=(a,b)=>{pg.fillStyle='rgb(40,255,0)';pg.fillRect(px(a),0,px(b)-px(a),1)};
+smooth(IN,1.17);smooth(2.5,OUT);for(const r of[1.5,1.83,2.15])smooth(r,r+.022);
+const pt=new THREE.CanvasTexture(prof);pt.anisotropy=R.capabilities.getMaxAnisotropy();
+face.material=new THREE.ShaderMaterial({uniforms:{prof:{value:pt}},
+vertexShader:`varying vec2 p;varying vec3 wp,ax,ay,an;
+void main(){p=position.xy;ax=normalize(mat3(modelMatrix)*vec3(1.,0.,0.));ay=normalize(mat3(modelMatrix)*vec3(0.,1.,0.));an=normalize(mat3(modelMatrix)*vec3(0.,0.,1.));
+vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform sampler2D prof;varying vec2 p;varying vec3 wp,ax,ay,an;
+void main(){
+ float r=length(p),a=atan(p.y,p.x),u=(r-.95)/1.63;
+ vec4 g=texture2D(prof,vec2(u,.5));float flatBand=g.g;
+ vec2 d=p/max(r,.001);
+ vec3 T=normalize(ay*d.x-ax*d.y),B=normalize(ax*d.x+ay*d.y),V=normalize(cameraPosition-wp);
+ /* loudness of the music shows as faint darker and lighter patches */
+ float music=.82+.18*sin(r*23.+sin(a*3.+r*7.)*1.6)*sin(r*9.-a*2.);
+ vec3 col=vec3(.006,.006,.007)+g.r*.012;
+ vec3 L[2];L[0]=normalize(vec3(-.55,.62,-.56));L[1]=normalize(vec3(.75,.55,.36));
+ vec3 C[2];C[0]=vec3(1.,.93,.84);C[1]=vec3(.72,.82,1.);
+ for(int i=0;i<2;i++){
+  vec3 H=normalize(L[i]+V);
+  float th=dot(T,H),s=sqrt(max(0.,1.-th*th));
+  float sharp=pow(s,60.),soft=pow(s,9.);
+  float grain=.35+1.3*g.r*g.r;
+  float tint=dot(B,H)*9.+r*5.;
+  vec3 iris=1.+.16*cos(tint+vec3(0.,2.1,4.2));
+  col+=C[i]*iris*(sharp*.34+soft*.07)*grain*music*(1.-flatBand);
+  col+=C[i]*pow(max(dot(an,H),0.),140.)*(.05+.55*flatBand);
+ }
+ float f=pow(1.-max(dot(an,V),0.),4.);col+=vec3(.16,.15,.22)*f;
+ col+=vec3(.09)*smoothstep(.025,0.,abs(r-2.555));
+ gl_FragColor=vec4(col,1.);
+}`});
 labelMat.color.set(0xc8c8c8);labelMat.roughness=.9;
 
 const put3=(geo,m,x,y,z,p=S)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};

@@ -15,20 +15,7 @@ const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),lead=new Dat
 const html=(...a)=>card(...a).outerHTML;
 const dash=mk('kit',
 html('s4 hero-k','',`<h2>Good ${hr<12?'morning':hr<17?'afternoon':'evening'}</h2><p class="type"></p>`)+
-html('s2','', '<div class="who"><i>♪</i><b>Listener</b><small class="badge">Idle</small></div><div class="prog"><u></u></div><small>Track progress</small>')+
-html('s4','Pick a mood','<div class="chips">'+['Romantic','Lo-fi','Jazz','90s hits','Party','Sufi'].map(m=>`<button class="chip" data-s="${m} songs">${m}</button>`).join('')+'</div>')+
-html('s2 art','Now on deck','<div class="disc"></div><p class="nt"></p>')+
-html('s4','Recently spun','<div class="tabs-k"><em></em><button data-t="0">List</button><button data-t="1">Stack</button></div><div class="recent-k"></div>')+
-html('s2','Waveform','<div class="wave">'+'<s></s>'.repeat(24)+'</div>')+
-html('s4 ipod','','<div class="screen"><b class="nt"></b><span class="badge">Idle</span></div><div class="wheel"><button data-p="prev">⏮</button><button data-p="play">⏯</button><button data-p="next">⏭</button></div>')+
-html('s2 clock','Clock','<div class="face"><i class="h"></i><i class="m"></i><i class="sec"></i></div>')+
-html('s2 cal',now.toLocaleString('en',{month:'long'}),'<div>'+'<span></span>'.repeat(lead)+Array.from({length:days},(_,i)=>`<span class="${i+1===now.getDate()?'on':''}">${i+1}</span>`).join('')+'</div>')+
-html('s2 stat','Day streak','<b class="num streak">0</b>')+
-html('s2 stat','Songs started','<b class="num plays">0</b>')+
-html('s6 mq','',`<div><span>${'Kishore Kumar ♫ Lata Mangeshkar ♫ A.R. Rahman ♫ Arijit Singh ♫ '.repeat(2)}</span></div>`)+
-html('s3','How it works','<ol><li>Search a song</li><li>Drop the needle</li><li>Save what you love</li></ol>')+
-html('s3','Questions','<details><summary>Can I play my own files?</summary>Yes, use “Add from this device”.</details><details><summary>Where are saved songs?</summary>Open the Saved tab.</details>')+
-html('s6 foot','','<small>Vinyl Room</small><button class="chip ripple-k" data-a="start">Start listening</button>'));
+html('s2','', '<div class="who"><i>♪</i><b>Listener</b><small class="badge">Idle</small></div><div class="prog"><u></u></div><small>Track progress</small>'));
 q('.welcome .bb').after(dash);
 
 /* player */
@@ -43,19 +30,13 @@ document.addEventListener('pointermove',e=>{const c=e.target.closest?.('.card');
  c.style.setProperty('--x',x+'px');c.style.setProperty('--y',y+'px');
  if(c.classList.contains('tilt'))c.style.transform=`perspective(600px) rotateY(${(x/r.width-.5)*8}deg) rotateX(${(.5-y/r.height)*8}deg)`});
 document.addEventListener('pointerout',e=>{const c=e.target.closest?.('.tilt');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
-const stats=read('kit',{plays:0,streak:0,day:'',recent:[]}),today=now.toDateString();
-if(stats.day!==today){stats.streak=stats.day===new Date(Date.now()-864e5).toDateString()?stats.streak+1:1;stats.day=today;save('kit',stats)}
-const tick=(sel,n)=>{const e=q(sel);let i=0;const t=setInterval(()=>{e.textContent=i;if(i++>=n)clearInterval(t)},Math.max(15,600/(n+1)))};
-const drawRecent=()=>{const box=q('.recent-k');box.textContent=stats.recent.length?'':'Nothing yet. Play a song and it shows up here.';stats.recent.forEach(s=>{const b=mk('chip','','button');b.textContent=b.dataset.s=s;box.append(b)})};
 let last='';
-function changed(){const t=g('title').textContent;document.querySelectorAll('.nt').forEach(e=>{e.textContent=t;e.classList.remove('blur');void e.offsetWidth;e.classList.add('blur')});
- if(t!==last&&t!=='Pick a record'){last=t;stats.plays++;stats.recent=[t,...stats.recent.filter(x=>x!==t)].slice(0,4);save('kit',stats);tick('.plays',stats.plays);drawRecent();pop.textContent='Now playing: '+t;pop.classList.add('show');setTimeout(()=>pop.classList.remove('show'),2500)}}
+function changed(){const t=g('title').textContent;if(t!==last&&t!=='Pick a record'){last=t;pop.textContent='Now playing: '+t;pop.classList.add('show');setTimeout(()=>pop.classList.remove('show'),2500)}}
 new MutationObserver(changed).observe(g('title'),{childList:true,subtree:true,characterData:true});
-changed();drawRecent();tick('.streak',stats.streak);tick('.plays',stats.plays);
+changed();
 const line='Your records are warm and ready.';let n=0;const ty=setInterval(()=>{q('.type').textContent=line.slice(0,++n);if(n>=line.length)clearInterval(ty)},45);
 const sec=t=>t.split(':').reduce((a,b)=>a*60+ +b,0);
-setInterval(()=>{const on=playing(),total=sec(g('t1').textContent),p=total?Math.round(sec(g('t0').textContent)/total*100):0,t=new Date();
+setInterval(()=>{const on=playing(),total=sec(g('t1').textContent),p=total?Math.round(sec(g('t0').textContent)/total*100):0;
  document.body.classList.toggle('spinning',on);document.querySelectorAll('.badge').forEach(e=>e.textContent=on?'Playing':'Idle');
- q('.prog u').style.width=p+'%';
- [['.h',t.getHours()*30+t.getMinutes()/2],['.m',t.getMinutes()*6],['.sec',t.getSeconds()*6]].forEach(([s,a])=>q('.face '+s).style.transform=`rotate(${a}deg)`)},500);
+ q('.prog u').style.width=p+'%';},500);
 })();
