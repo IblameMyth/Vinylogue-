@@ -462,8 +462,7 @@ const search=dock.querySelector('.search'),go=$('go');
 const tabs=[['player','Player','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>'],
  ['list','Songs','<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'],
  ['pls','Playlists','<path d="M4 6h11M4 12h11M4 18h7M19 8v9"/><circle cx="17" cy="17" r="2"/>'],
- ['favs','Saved','<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11Z"/>'],
- ['more','More','<path d="M4 7h16M4 12h16M4 17h16"/>']];
+ ['favs','Saved','<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11Z"/>']];
 const nav=document.createElement('nav');nav.className='m-nav';nav.setAttribute('aria-label','Main');
 nav.innerHTML='<i aria-hidden="true"></i>'+tabs.map(([id,t,p])=>`<button data-view="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
 document.body.append(nav);
@@ -736,7 +735,7 @@ const row=el('div','actions');let a=null,b=null,stop=false;
 btn(row,'♡ Save',()=>$('fav').click());
 btn(row,'Share',()=>{if(cur?.src!=='youtube')return toast('Play a YouTube song first');const url='https://youtu.be/'+cur.id;
  navigator.share?navigator.share({title:cur.title,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>toast('Could not copy'))});
-const q=btn(row,'Queue',()=>document.querySelector('.m-nav [data-view=more]').click(),'chip only-phone');
+
 const loop=btn(row,'Loop A–B',()=>{if(!cur)return toast('Play a song first');const p=P[cur.src].pos()[0];
  if(a===null){a=p;loop.textContent='Set end B'}else if(b===null&&p>a+1){b=p;loop.textContent='Clear loop'}else{a=b=null;loop.textContent='Loop A–B'}});
 const last=btn(row,'Stop after song',()=>{stop=!stop;last.classList.toggle('on',stop)});
