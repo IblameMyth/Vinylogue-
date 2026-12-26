@@ -20,17 +20,11 @@ const moods=card('','Pick a mood','<div class="chips"></div>').lastChild;
 for(const[n,s]of[['Bollywood classics','old hindi classics'],['Lo-fi','lofi chill'],['Romantic','romantic hits'],['Party','party hits'],['Jazz','jazz standards'],['90s','90s hits']])make('button','chip',n,moods).onclick=()=>run(s);
 /* up next + recently played */
 const up=card('','Up next','<button class="track"><span class="disc"></span><span><span></span><small></small></span></button>').lastChild;up.onclick=()=>$('next').click();
+make('button','chip','Play a playlist',up.parentNode).onclick=library;
 const stack=card('','Recently played','<div class="stack"></div>').lastChild,recent=[];
 /* number tickers */
 const stats=card('stats','','<div><b>0</b><small>records played</small></div><div><b>0</b><small>minutes listened</small></div>').querySelectorAll('b');
 const tick=(el,to)=>{const from=+el.textContent;if(from!==to)el.textContent=from+Math.sign(to-from)};
-/* accent swatches */
-const sw=card('','Accent','<div class="chips"></div>').lastChild;
-for(const c of['#ff7ad1','#62dcff','#ffc46b','#7cf29a','#a98bff']){const b=make('button','swatch','',sw);b.style.background=c;b.setAttribute('aria-label','Accent '+c);b.onclick=()=>{document.documentElement.style.setProperty('--hot',c);store.set('accent',c)}}
-if(store.get('accent'))document.documentElement.style.setProperty('--hot',store.get('accent'));
-/* sleep timer */
-const sl=card('','Sleep timer','<div class="chips"></div>').lastChild;let sleepT;
-for(const m of[0,15,30,60]){const b=make('button','chip'+(m?'':' on'),m?m+' min':'Off',sl);b.onclick=()=>{clearTimeout(sleepT);sl.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(m)sleepT=setTimeout(()=>playing&&setPlay(false),m*6e4);toast(m?`Stopping in ${m} minutes`:'Sleep timer off')}}
 /* share and focus mode */
 const top=document.querySelector('header');
 const hb=(t,fn)=>{const b=make('button','',t,top);b.onclick=fn;return b};
@@ -62,6 +56,7 @@ setInterval(()=>{if(playing)secs+=.5;const[p,d]=cur?P[cur.src].pos():[0,0];
  if(cur&&cur!==last){last=cur;played++;q('.img').style.backgroundImage=art(cur);setMarquee(`Now spinning: ${cur.title} by ${cur.artist} ♫ `.repeat(3));
   const t=q('.s-title');t.textContent=cur.title;t.classList.remove('gen');void t.offsetWidth;t.classList.add('gen');
   const i=recent.indexOf(cur);if(i>=0)recent.splice(i,1);recent.unshift(cur);recent.length=Math.min(recent.length,5);stack.textContent='';recent.forEach(r=>{const b=make('button','av','',stack);b.style.backgroundImage=art(r);b.title=r.title;b.onclick=()=>put(r)})}
+ up.hidden=!crate.length;
  const nx=crate[(crate.indexOf(cur)+1)%crate.length];if(nx){up.querySelector('.disc').style.setProperty('--art',art(nx));const s=up.lastChild.children;s[0].textContent=nx.title;s[1].textContent=nx.artist}
  tick(stats[0],played);tick(stats[1],Math.floor(secs/60))},500);
 })();

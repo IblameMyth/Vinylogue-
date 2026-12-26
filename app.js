@@ -111,6 +111,7 @@ async function dropArm(tap){
  if(armDrag>-.4){await setPlay(false);if(cur)P[cur.src].to(0);parked=true;return}
  const at=Math.max(0,Math.min(.98,(-.5-armDrag)/.45));
  if(!cur)await put(crate[0]);else await setPlay(true);
+ if(!cur)return;
  setTimeout(()=>{const d=P[cur.src].pos()[1];if(d)P[cur.src].to(at*d)},400)}
 R.domElement.onpointerup=R.domElement.onpointercancel=e=>{const d=drag;drag=null;if(!d)return;
  const tap=Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6;
@@ -126,18 +127,19 @@ if(drag?.type==='arm'){arm.rotation.y=armDrag;arm.rotation.x=-.09}
  else{let a=0;if(cur&&!parked){const[p,d]=P[cur.src].pos();a=-.5-.45*(d?Math.min(1,p/d):0)}
   arm.rotation.y+=(a-arm.rotation.y)*.08;arm.rotation.x+=((playing?0:parked?0:-.07)-arm.rotation.x)*.12}
  detail(dt);lidAmt+=(lidT-lidAmt)*.15;lid.rotation.x=-1.75*lidAmt;
- const small=innerWidth<=760,dist=Math.max(13.5,(small?11.5:12.7)/C.aspect)*(1+(small?.12:.25)*(topView?0:lidAmt)),p=topView?1.55:pitch,y=topView?0:yaw;
- C.position.set(Math.sin(y)*Math.cos(p)*dist,Math.sin(p)*dist,Math.cos(y)*Math.cos(p)*dist);C.lookAt(0,topView?0:2.4*lidAmt,0);
+ const small=innerWidth<=760;lid.visible=!small;if(small)lidT=1;
+ const dist=small?Math.max(12,11.8/C.aspect):Math.max(13.5,12.7/C.aspect)*(1+.25*(topView?0:lidAmt)),p=small?1.1:topView?1.55:pitch,y=small||topView?0:yaw;
+ C.position.set(Math.sin(y)*Math.cos(p)*dist,Math.sin(p)*dist,Math.cos(y)*Math.cos(p)*dist);C.lookAt(0,small||topView?0:2.4*lidAmt,0);
  R.render(S,C)})(0);
 
 /* Players: each source has load, play, pause, seek, vol */
 const au=new Audio();au.preservesPitch=false;au.onended=()=>next();
 const P={file:{load:async t=>{au.src=t.id;au.playbackRate=rpm>40?1.25:1},play:()=>au.play(),pause:()=>au.pause(),seek:s=>au.currentTime=Math.max(0,au.currentTime+s),vol:v=>au.volume=v,pos:()=>[au.currentTime,au.duration||0],to:t=>au.currentTime=t}};
 
-let yt;
-const ytReady=()=>yt||(yt=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{const y=new YT.Player('ytp',{width:'100%',height:200,playerVars:{playsinline:1},events:{onReady:()=>res(y),onError:()=>say('This video cannot be played here. Try another result.'),onStateChange:e=>{if(e.data===0)next();if(e.data===1)y.setPlaybackRate(rpm>40?1.25:1);if(cur?.src==='youtube'&&(e.data===1||e.data===2)){playing=e.data===1;if(playing)parked=false;$('play').textContent=playing?'Pause':'Play'}}}})};loadScript('https://www.youtube.com/iframe_api')}));
+let yt,fails=0;
+const ytReady=()=>yt||(yt=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{const y=new YT.Player('ytp',{width:'100%',height:200,playerVars:{playsinline:1},events:{onReady:()=>res(y),onError:()=>{say('A video could not be played here, so it was skipped.');if(++fails<5)step(1)},onStateChange:e=>{if(e.data===1)fails=0;if(e.data===0)next();if(e.data===1)y.setPlaybackRate(rpm>40?1.25:1);if(cur?.src==='youtube'&&(e.data===1||e.data===2)){playing=e.data===1;if(playing)parked=false;$('play').textContent=playing?'Pause':'Play'}}}})};loadScript('https://www.youtube.com/iframe_api')}));
 let yp;
-P.youtube={load:async t=>{$('yt').style.display='block';yp=await ytReady();yp.cueVideoById(t.id);yp.setVolume($('vol').value*100)},play:()=>yp.playVideo(),pause:()=>yp?.pauseVideo(),seek:s=>yp.seekTo(yp.getCurrentTime()+s,true),vol:v=>yp?.setVolume(v*100),pos:()=>[yp?.getCurrentTime?.()||0,yp?.getDuration?.()||0],to:t=>yp?.seekTo(t,true)};
+P.youtube={load:async t=>{$('yt').style.display='block';yp=await ytReady();yp.loadVideoById(t.id);yp.setVolume($('vol').value*100)},play:()=>yp.playVideo(),pause:()=>yp?.pauseVideo(),seek:s=>yp.seekTo(yp.getCurrentTime()+s,true),vol:v=>yp?.setVolume(v*100),pos:()=>[yp?.getCurrentTime?.()||0,yp?.getDuration?.()||0],to:t=>yp?.seekTo(t,true)};
 
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.append(s)})}
 
@@ -150,7 +152,7 @@ function addTrack(src,id,title,artist){const t={src,id,title,artist,color:colors
 R.domElement.ondragover=e=>e.preventDefault();
 R.domElement.ondrop=e=>{e.preventDefault();busy&&put(busy);busy=null};
 async function setPlay(on){if(!cur)return panel('crate');try{await P[cur.src][on?'play':'pause']();playing=on;if(on)parked=false;$('play').textContent=on?'Pause':'Play'}catch(e){say(e.message);panel('crate')}}
-async function put(t){try{if(cur)await P[cur.src].pause();playing=false;cur=t;if(t.src!=='youtube')$('yt').style.display='none';await P[t.src].load(t);
+async function put(t){if(!t)return panel('crate');try{if(cur)await P[cur.src].pause();playing=false;cur=t;if(t.src!=='youtube')$('yt').style.display='none';await P[t.src].load(t);
  record.visible=true;record.position.y=2.2;paintLabel(t);$('title').textContent=t.title;$('artist').textContent=t.artist;
  const drop=()=>{record.position.y+=(.25-record.position.y)*.18;if(record.position.y>.26)requestAnimationFrame(drop);else record.position.y=.25};drop();
  if(innerWidth<760)panel();await setPlay(true)}catch(e){say(e.message);panel('crate')}}
@@ -193,13 +195,6 @@ $('view').onclick=()=>{topView=!topView;$('view').textContent=topView?'Angle vie
 $('lid').onclick=()=>lidT=lidT>.5?0:1;
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();setPlay(!playing)}});
 
-/* Built-in demo records, synthesised in the browser */
-function demo(notes){const sr=22050,n=sr*16,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
- w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
- for(let i=0;i<n;i++){const t=i/sr,k=Math.floor(t*2),f=notes[k%notes.length],env=Math.exp(-(t*2-k)*2.5);v.setInt16(44+i*2,(Math.sin(6.283*f*t)*env+.4*Math.sin(3.1416*notes[0]*t))*6000,true)}
- return URL.createObjectURL(new Blob([v],{type:'audio/wav'}))}
-addTrack('file',demo([262,330,392,494,392,330]),'Slow morning','Demo record');
-addTrack('file',demo([220,262,330,440,392,330,294,262]),'Night drive','Demo record');
 au.volume=.7;
 
 
@@ -221,9 +216,17 @@ async function playList(load){try{await ensure()}catch(e){return say(e.message)}
 const fromList=id=>async()=>(await mine('playlistItems',{part:'snippet',playlistId:id})).map(v=>v.snippet).filter(v=>v.videoOwnerChannelTitle).map(v=>[v.resourceId.videoId,v.title,v.videoOwnerChannelTitle.replace(/ - Topic$/,'')]);
 const liked=async()=>(await mine('videos',{part:'snippet',myRating:'like'})).filter(v=>v.snippet.categoryId==='10').map(v=>[v.id,v.snippet.title,v.snippet.channelTitle.replace(/ - Topic$/,'')]);
 function library(){panel('crate');showTab('pls');drawLibrary()}
-function drawLibrary(){const box=$('pls');box.textContent=session?.lists?'':'Sign in to see your playlists.';if(!session?.lists)return;
- const row=(name,info,load,img)=>{const b=document.createElement('button');b.className='track';b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;if(img)b.firstChild.style.setProperty('--art','url('+img+')');b.onclick=()=>playList(load);box.append(b)};
- row('Liked music','From your likes',liked);session.lists.forEach(l=>row(l.name,l.count+' songs',fromList(l.id),l.img))}
+const ERAS=['60s','70s','80s','90s','2000s','2010s','2020s','Other'];
+const eraOf=n=>{let m=n.match(/\b(19[6-9]\d|20[0-2]\d)/),y=m&&+m[1];if(!y){m=n.match(/(?:^|\D)([6-9]0)['’]?s\b/i);if(m)y=1900+ +m[1]}return y?(y<2000?String(Math.floor(y/10)*10).slice(2):Math.floor(y/10)*10)+'s':'Other'};
+let era='All';
+function drawLibrary(){const box=$('pls'),add=(tag,cls,text,to=box)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.append(e);return e};box.textContent='';
+ if(!session?.lists){add('p','','Sign in to see your playlists.');add('button','chip','Sign in with Google').onclick=e=>{e.stopPropagation();$('g').click()};return}
+ const lists=session.lists.map(l=>({...l,era:eraOf(l.name)})).sort((a,b)=>ERAS.indexOf(a.era)-ERAS.indexOf(b.era)||a.name.localeCompare(b.name));
+ const have=['All',...ERAS.filter(x=>lists.some(l=>l.era===x))];if(!have.includes(era))era='All';
+ const chips=add('div','chips','');have.forEach(x=>add('button','chip'+(x===era?' on':''),x,chips).onclick=e=>{e.stopPropagation();era=x;drawLibrary()});
+ const row=(name,info,load,img)=>{const b=add('button','track','');b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;if(img)b.firstChild.style.setProperty('--art','url('+img+')');b.onclick=()=>playList(load)};
+ if(era==='All')row('Liked music','From your likes',liked);
+ lists.filter(l=>era==='All'||l.era===era).forEach(l=>row(l.name,l.count+' songs',fromList(l.id),l.img))}
 async function signIn(){await ensure();
  const[ch]=await mine('channels',{part:'snippet',mine:true}),lists=await mine('playlists',{part:'snippet,contentDetails',mine:true});
  session.user={name:ch?.snippet.title||'You',pic:ch?.snippet.thumbnails?.default?.url||''};
