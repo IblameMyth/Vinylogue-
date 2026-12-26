@@ -40,3 +40,4 @@ dialog{margin:auto;background:#15131c;color:inherit;border-radius:22px;padding:2
 @media(max-width:760px){header b,#help{display:none}.dock{flex-wrap:wrap;justify-content:center;border-radius:26px}.search{flex:1 1 65%}#vol,#mute{display:none}#now{bottom:172px}.panel{left:10px;right:10px;width:auto;top:30%;bottom:170px;background:#121016f5}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #bg{position:fixed;inset:0;pointer-events:none}
+#privacy{position:fixed;right:14px;bottom:4px;font-size:11px;color:var(--mute);z-index:2}
