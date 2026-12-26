@@ -216,17 +216,10 @@ async function playList(load){try{await ensure()}catch(e){return say(e.message)}
 const fromList=id=>async()=>(await mine('playlistItems',{part:'snippet',playlistId:id})).map(v=>v.snippet).filter(v=>v.videoOwnerChannelTitle).map(v=>[v.resourceId.videoId,v.title,v.videoOwnerChannelTitle.replace(/ - Topic$/,'')]);
 const liked=async()=>(await mine('videos',{part:'snippet',myRating:'like'})).filter(v=>v.snippet.categoryId==='10').map(v=>[v.id,v.snippet.title,v.snippet.channelTitle.replace(/ - Topic$/,'')]);
 function library(){panel('crate');showTab('pls');drawLibrary()}
-const ERAS=['60s','70s','80s','90s','2000s','2010s','2020s','Other'];
-const eraOf=n=>{let m=n.match(/\b(19[6-9]\d|20[0-2]\d)/),y=m&&+m[1];if(!y){m=n.match(/(?:^|\D)([6-9]0)['’]?s\b/i);if(m)y=1900+ +m[1]}return y?(y<2000?String(Math.floor(y/10)*10).slice(2):Math.floor(y/10)*10)+'s':'Other'};
-let era='All';
-function drawLibrary(){const box=$('pls'),add=(tag,cls,text,to=box)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.append(e);return e};box.textContent='';
+function drawLibrary(){const box=$('pls'),add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.append(e);return e};box.textContent='';
  if(!session?.lists){add('p','','Sign in to see your playlists.');add('button','chip','Sign in with Google').onclick=e=>{e.stopPropagation();$('g').click()};return}
- const lists=session.lists.map(l=>({...l,era:eraOf(l.name)})).sort((a,b)=>ERAS.indexOf(a.era)-ERAS.indexOf(b.era)||a.name.localeCompare(b.name));
- const have=['All',...ERAS.filter(x=>lists.some(l=>l.era===x))];if(!have.includes(era))era='All';
- const chips=add('div','chips','');have.forEach(x=>add('button','chip'+(x===era?' on':''),x,chips).onclick=e=>{e.stopPropagation();era=x;drawLibrary()});
  const row=(name,info,load,img)=>{const b=add('button','track','');b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;if(img)b.firstChild.style.setProperty('--art','url('+img+')');b.onclick=()=>playList(load)};
- if(era==='All')row('Liked music','From your likes',liked);
- lists.filter(l=>era==='All'||l.era===era).forEach(l=>row(l.name,l.count+' songs',fromList(l.id),l.img))}
+ row('Liked music','From your likes',liked);session.lists.forEach(l=>row(l.name,l.count+' songs',fromList(l.id),l.img))}
 async function signIn(){await ensure();
  const[ch]=await mine('channels',{part:'snippet',mine:true}),lists=await mine('playlists',{part:'snippet,contentDetails',mine:true});
  session.user={name:ch?.snippet.title||'You',pic:ch?.snippet.thumbnails?.default?.url||''};

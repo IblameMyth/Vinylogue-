@@ -61,3 +61,7 @@ parts.forEach(([t,el])=>{const b=document.createElement('button');b.textContent=
 const spy=()=>{let i=0;parts.forEach(([,el],n)=>{if(el.getBoundingClientRect().top<innerHeight*.55)i=n});if(w.scrollTop+w.clientHeight>=w.scrollHeight-4)i=parts.length-1;[...wn.children].forEach((b,n)=>b.classList.toggle('on',n===i))};
 w.addEventListener('scroll',spy,{passive:true});spy();
 })();
+/* desktop: Playlists button next to Songs */
+(()=>{const songs=document.querySelector('.dock [data-p]'),b=document.createElement('button');b.className='pl-btn';b.textContent='Playlists';songs.after(b);
+b.onclick=()=>{if($('crate').classList.contains('on')&&!$('pls').hidden)return panel(null);library()};
+songs.addEventListener('click',()=>showTab('list'))})();
