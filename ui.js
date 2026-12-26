@@ -18,8 +18,8 @@ $('fav').onclick=()=>{if(cur?.src!=='youtube')return toast('Only searched songs 
 drawFavs();
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.tab).hidden=x!==b})});
 /* lens, glow, ripple */
-const head=document.querySelector('header'),lens=$('lens');
-head.querySelectorAll('button').forEach(b=>b.onpointerenter=()=>Object.assign(lens.style,{left:b.offsetLeft+'px',width:b.offsetWidth+'px',opacity:1}));head.onpointerleave=()=>lens.style.opacity=0;
+const nav=document.querySelector('header'),lens=$('lens');
+nav.querySelectorAll('button').forEach(b=>b.onpointerenter=()=>Object.assign(lens.style,{left:b.offsetLeft+'px',width:b.offsetWidth+'px',opacity:1}));nav.onpointerleave=()=>lens.style.opacity=0;
 addEventListener('pointermove',e=>$('glow').style.transform=`translate(${e.clientX}px,${e.clientY}px)`);
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('button');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='ripple';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';b.append(s);setTimeout(()=>s.remove(),500)});
 addEventListener('keydown',e=>{if(e.target.matches('input')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
@@ -32,3 +32,10 @@ setInterval(()=>{const[p,d]=cur?P[cur.src].pos():[0,0];$('t0').textContent=clock
  document.querySelectorAll('[data-rpm]').forEach(b=>b.classList.toggle('on',+b.dataset.rpm===rpm));
  $('mute').classList.toggle('on',!+$('vol').value);const saved=favs.some(f=>f[1]===cur?.id);$('fav').textContent=saved?'♥':'♡';$('fav').classList.toggle('on',saved);
  crate.forEach(t=>{t.el.classList.toggle('now',t===cur);t.el.classList.toggle('live',t===cur&&playing);if(t.src==='youtube')t.el.firstChild.style.setProperty('--art',`url(https://i.ytimg.com/vi/${t.id}/default.jpg)`)})},250);
+/* closed lid makes the sound quieter */
+setInterval(()=>{if(cur)P[cur.src].vol(Math.max(0,Math.min(1,$('vol').value*(.3+.7*lidAmt))))},80);
+/* sign in */
+const signIn=$('g').onclick;window.CONFIG.googleClientId||=store.get('gid')||'';
+$('g').onclick=()=>{if(window.CONFIG.googleClientId)return signIn();$('origin').textContent=location.origin;loadScript('https://accounts.google.com/gsi/client').catch(()=>toast('Could not reach Google'));$('signin').showModal()};
+$('gsave').onclick=()=>{const v=$('gid').value.trim();if(!v.endsWith('.apps.googleusercontent.com'))return toast('That is not a Client ID');window.CONFIG.googleClientId=v;store.set('gid',v);$('signin').close();signIn()};
+$('gclose').onclick=()=>$('signin').close();
