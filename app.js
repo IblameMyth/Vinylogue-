@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
+const $=id=>document.getElementById(id), say=t=>{$('msg').textContent=t;if(t)$('artist').textContent=t};
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const colors=['#d9a441','#2f7d77','#b8423a','#5566c0','#8a5a9e'];
 let crate=[],cur=null,playing=false,rpm=33,busy=null;
@@ -112,7 +112,7 @@ const au=new Audio();au.preservesPitch=false;au.onended=()=>next();
 const P={file:{load:async t=>{au.src=t.id;au.playbackRate=rpm>40?1.35:1},play:()=>au.play(),pause:()=>au.pause(),seek:s=>au.currentTime=Math.max(0,au.currentTime+s),vol:v=>au.volume=v,pos:()=>[au.currentTime,au.duration||0],to:t=>au.currentTime=t}};
 
 let yt;
-const ytReady=()=>yt||(yt=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{const y=new YT.Player('ytp',{width:'100%',height:200,playerVars:{playsinline:1},events:{onReady:()=>res(y),onStateChange:e=>{if(e.data===0)next()}}})};loadScript('https://www.youtube.com/iframe_api')}));
+const ytReady=()=>yt||(yt=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{const y=new YT.Player('ytp',{width:'100%',height:200,playerVars:{playsinline:1},events:{onReady:()=>res(y),onError:()=>say('This video cannot be played here. Try another result.'),onStateChange:e=>{if(e.data===0)next();if(cur?.src==='youtube'&&(e.data===1||e.data===2)){playing=e.data===1;if(playing)parked=false;$('play').textContent=playing?'Pause':'Play'}}}})};loadScript('https://www.youtube.com/iframe_api')}));
 let yp;
 P.youtube={load:async t=>{$('yt').style.display='block';yp=await ytReady();yp.cueVideoById(t.id);yp.setVolume($('vol').value*100)},play:()=>yp.playVideo(),pause:()=>yp?.pauseVideo(),seek:s=>yp.seekTo(yp.getCurrentTime()+s,true),vol:v=>yp?.setVolume(v*100),pos:()=>[yp?.getCurrentTime?.()||0,yp?.getDuration?.()||0],to:t=>yp?.seekTo(t,true)};
 
@@ -139,12 +139,13 @@ async function find(q){const id='s:'+q.toLowerCase(),old=store.get(id);if(old)re
  const r=await fetch('https://www.googleapis.com/youtube/v3/search?'+new URLSearchParams({part:'snippet',type:'video',videoCategoryId:'10',videoEmbeddable:'true',maxResults:10,q,key:window.CONFIG.youtubeApiKey}));
  if(!r.ok)throw Error(r.status===403||r.status===429?'Search is unavailable: daily limit reached or key not allowed.':'Search failed. Check the API key in config.js.');
  const found=(await r.json()).items.map(v=>['youtube',v.id.videoId,plain(v.snippet.title),plain(v.snippet.channelTitle)]);store.set(id,JSON.stringify(found));return found}
+let searched='';
 $('go').onclick=()=>search();
 $('q').onkeydown=e=>{if(e.key==='Enter')search()};
-async function search(){const q=$('q').value.trim();if(!q)return;open('crate');
+async function search(autoplay){const q=$('q').value.trim();if(!q)return;open('crate');
  if(!window.CONFIG?.youtubeApiKey)return say('Site owner: add youtubeApiKey in config.js.');
  say('Searching…');
- try{const found=await find(q);$('list').textContent='';crate=[];found.forEach(f=>addTrack(...f));say(found.length?'':'No songs found. Try another name.')}catch(err){say(err.message)}}
+ try{const found=await find(q);$('list').textContent='';crate=[];found.forEach(f=>addTrack(...f));say(found.length?'':'No songs found. Try another name.');if(autoplay&&found.length){await put(crate[0]);searched=q}}catch(err){say(err.message)}}
 $('files').onchange=e=>[...e.target.files].forEach(f=>addTrack('file',URL.createObjectURL(f),f.name.replace(/\.\w+$/,''),'From this device'));
 /* Crackle */
 let ac,gain,crack=false;
@@ -154,7 +155,7 @@ $('crackle').onclick=()=>{crack=!crack;$('crackle').classList.toggle('on',crack)
 /* Controls */
 function open(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===id))}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>open(b.classList.contains('on')?null:b.dataset.p));
-$('play').onclick=()=>setPlay(!playing);$('next').onclick=next;
+$('play').onclick=()=>{const q=$('q').value.trim();if(q&&q!==searched&&!playing)return search(true);setPlay(!playing)};$('next').onclick=next;
 $('speed').onclick=()=>{rpm=rpm<40?45:33;$('speed').textContent=rpm+' rpm';au.playbackRate=rpm>40?1.35:1};
 $('vol').oninput=e=>{cur&&P[cur.src].vol(+e.target.value);au.volume=e.target.value;noise(playing)};
 $('view').onclick=()=>{topView=!topView;$('view').textContent=topView?'Angle view':'Top view'};
@@ -171,3 +172,10 @@ addTrack('file',demo([220,262,330,440,392,330,294,262]),'Night drive','Demo reco
 au.volume=.7;
 
 
+
+/* Optional YouTube sign-in: loads the listener's liked music */
+$('g').onclick=async()=>{const client_id=window.CONFIG?.googleClientId;if(!client_id){open('crate');return say('Site owner: add googleClientId in config.js.')}
+ try{if(!window.google?.accounts)await loadScript('https://accounts.google.com/gsi/client');
+ google.accounts.oauth2.initTokenClient({client_id,scope:'https://www.googleapis.com/auth/youtube.readonly',callback:async t=>{if(!t.access_token)return say('Sign-in was cancelled.');
+  const r=await fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet&myRating=like&maxResults=50',{headers:{Authorization:'Bearer '+t.access_token}});if(!r.ok)return say('Could not load your liked songs.');
+  const items=(await r.json()).items.filter(v=>v.snippet.categoryId==='10');$('list').textContent='';crate=[];items.forEach(v=>addTrack('youtube',v.id,v.snippet.title,v.snippet.channelTitle));open('crate');say(items.length?'':'No liked music found.')}}).requestAccessToken()}catch(e){say(e.message)}};
