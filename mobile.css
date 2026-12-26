@@ -80,6 +80,7 @@ body:has(.panel.on) .side.right{visibility:hidden}
 
 .pl-add{grid-column:1/-1;display:flex;gap:8px}.pl-add input{flex:1;min-width:0;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#ffffff0c;color:inherit;font:inherit;font-size:16px}
 
+<<<<<<< HEAD
 
 @media(max-width:760px){
  header #mypl{display:none!important}
@@ -87,3 +88,5 @@ body:has(.panel.on) .side.right{visibility:hidden}
  header #g{flex:none;white-space:nowrap}
  header #g.me{font-size:0!important;min-width:44px;max-width:44px;overflow:hidden;background-position:center}
 }
+=======
+>>>>>>> d807e2773db08388ec6f981e0ad100fe00af43a2

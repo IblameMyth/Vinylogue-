@@ -129,7 +129,11 @@ if(drag?.type==='arm'){arm.rotation.y=armDrag;arm.rotation.x=-.09}
   arm.rotation.y+=(a-arm.rotation.y)*.08;arm.rotation.x+=((playing?0:parked?0:-.07)-arm.rotation.x)*.12}
  detail(dt);lidAmt+=(lidT-lidAmt)*.15;lid.rotation.x=-1.75*lidAmt;
  const small=innerWidth<=760;lid.visible=!small;if(small)lidT=1;
+<<<<<<< HEAD
  const dist=small?Math.max(12,15.4/C.aspect):Math.max(13.5,12.7/C.aspect)*(1+.25*(topView?0:lidAmt)),p=small?1.1:topView?1.55:pitch,y=small||topView?0:yaw;
+=======
+ const dist=small?Math.max(12,11.8/C.aspect):Math.max(13.5,12.7/C.aspect)*(1+.25*(topView?0:lidAmt)),p=small?1.1:topView?1.55:pitch,y=small||topView?0:yaw;
+>>>>>>> d807e2773db08388ec6f981e0ad100fe00af43a2
  C.position.set(Math.sin(y)*Math.cos(p)*dist,Math.sin(p)*dist,Math.cos(y)*Math.cos(p)*dist);C.lookAt(0,small||topView?0:2.4*lidAmt,0);
  R.render(S,C)})(0);
 
@@ -583,7 +587,10 @@ q('[data-copy]',d).onclick=e=>navigator.clipboard?.writeText('https://www.youtub
 const open=()=>{at=0;draw();d.showModal()};
 const how=(cls,to)=>{const b=el('button',cls,'How to use');b.type='button';b.onclick=open;to.append(b)};
 how('how',q('.cta'));how('chip',document.querySelector('.pl-head'));
+<<<<<<< HEAD
 if(session?.user)try{localStorage.setItem('onboarded',1)}catch{}
+=======
+>>>>>>> d807e2773db08388ec6f981e0ad100fe00af43a2
 /* first visit: welcome, then sign in (or skip), then How to use, then the player */
 new MutationObserver((_,o)=>{if(!w.classList.contains('gone'))return;
  let done;try{done=localStorage.getItem('onboarded')}catch{}
