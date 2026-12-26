@@ -339,6 +339,15 @@ if(R.outputEncoding===T.sRGBEncoding)for(const root of[G,P,H])root.traverse(o=>{
  m.map.encoding=T.sRGBEncoding;m.map.anisotropy=R.capabilities.getMaxAnisotropy();m.map.needsUpdate=true;
  if(m.clearcoat&&!m.metalness){m.color.set(0xffffff);m.roughness=.3;m.clearcoat=1;m.clearcoatRoughness=.12;m.envMapIntensity=.7}
  m.needsUpdate=true});
+/* older decks take their finish straight from the modern deck, so all four match */
+{const plinth=S.children.find(o=>o.isMesh&&o.geometry.type==='ExtrudeGeometry')?.material;
+ let steel;arm.traverse(o=>{if(!steel&&o.isMesh&&o.material.metalness>.6)steel=o.material});
+ const borrow=(m,src)=>{if(!src)return;if(src.envMap)m.envMap=src.envMap;else if(S.environment)m.envMap=null;m.envMapIntensity=src.envMapIntensity};
+ for(const[root,tint]of[[G,0x8e5c4a],[P,0x9a7058],[H,0x7a5a4c]])root.traverse(o=>{const m=o.material;if(!o.isMesh||!m.isMeshStandardMaterial)return;
+  if(m.metalness>=.75){borrow(m,steel);m.roughness=Math.min(.24,steel?.roughness??.2);m.roughnessMap=null}
+  else if(m.map&&m.clearcoat&&plinth){borrow(m,plinth);m.map.encoding=plinth.map.encoding;m.map.needsUpdate=true;m.color.set(tint);
+   m.roughness=plinth.roughness;m.clearcoat=plinth.clearcoat;m.clearcoatRoughness=plinth.clearcoatRoughness}
+  m.needsUpdate=true});}
 const held=[];for(const root of[G,P,H])root.traverse(o=>{if(o.isMesh&&o.material.color)held.push([o,o.material,o.material.color.clone(),o.material.emissive?.clone()])});
 const keep=()=>{for(const[o,m,c,e]of held){o.material=m;m.color.copy(c);if(e)m.emissive.copy(e)}};
 /* re-applied right before every frame is drawn, so nothing can get in after it */
