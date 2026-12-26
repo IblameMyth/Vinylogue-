@@ -10,17 +10,23 @@ const N=256,rnd=Float32Array.from({length:N*N},Math.random);
 const noise=(x,y,p)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,s=f*f*(3-2*f),t=g*g*(3-2*g),v=(a,b)=>rnd[((b%p+p)%p%N)*N+(a%p+p)%p%N];
  return (v(i,j)*(1-s)+v(i+1,j)*s)*(1-t)+(v(i,j+1)*(1-s)+v(i+1,j+1)*s)*t};
 /* one height field gives colour, normal and roughness maps */
-function surface(fn){const n=512,H=new Float32Array(n*n),col=cv(n,n,()=>{}),nor=cv(n,n,()=>{}),rou=cv(n,n,()=>{});
+function surface(fn,n=512,depth=3){const H=new Float32Array(n*n),col=cv(n,n,()=>{}),nor=cv(n,n,()=>{}),rou=cv(n,n,()=>{});
  const a=col.getContext('2d').createImageData(n,n),b=nor.getContext('2d').createImageData(n,n),c=rou.getContext('2d').createImageData(n,n);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,[h,rgb,r]=fn(x/n,y/n);H[i]=h;a.data.set([...rgb,255],i*4);c.data.set([r,r,r,255],i*4)}
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n],dy=H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x],l=Math.hypot(dx*3,dy*3,1);
-  b.data.set([128-dx*3/l*127,128+dy*3/l*127,128+127/l,255],(y*n+x)*4)}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n],dy=H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x],l=Math.hypot(dx*depth,dy*depth,1);
+  b.data.set([128-dx*depth/l*127,128+dy*depth/l*127,128+127/l,255],(y*n+x)*4)}
  col.getContext('2d').putImageData(a,0,0);nor.getContext('2d').putImageData(b,0,0);rou.getContext('2d').putImageData(c,0,0);
  return{map:tx(col),normalMap:tx(nor),roughnessMap:tx(rou)}}
-const wood=(dark,light)=>surface((u,v)=>{const w=noise(u*4,v*4,4)*1.6+noise(u*16,v*8,16)*.25,ring=Math.pow(.5+.5*Math.sin((v*11+w*2.2)*6.283),2.2),
- fine=noise(u*8,v*256,256),pore=noise(u*64,v*256,256)>.78?1:0,k=Math.min(1,Math.max(0,ring*.65+fine*.45-pore*.3));
- return[k*.35-pore*.5,dark.map((d,i)=>d+(light[i]-d)*k),170+pore*80-ring*30]});
-const oak=wood([52,22,8],[176,104,48]),teak=wood([42,17,8],[138,72,34]),walnut=wood([22,11,6],[108,62,36]);
+/* figured wood: warped growth rings, dark latewood lines, open pores and a slow shimmer */
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),cl=x=>Math.min(1,Math.max(0,x));
+const wood=(dark,mid,light)=>surface((u,v)=>{
+ const warp=noise(u*2,v*3,3)*.9+noise(u*8,v*8,8)*.22+noise(u*24,v*24,24)*.05,
+ f=((v*9+warp*1.7)%1+1)%1,late=Math.pow(f,6),ring=noise(u*2,v*24+warp*4,24),
+ fine=noise(u*12,v*256,256),pore=noise(u*96,v*256,256)>.74?1:0,shine=noise(u*12+warp,v*3,12);
+ let c=mix(mid,light,cl((ring-.35)*1.8+(shine-.5)*.45));
+ c=mix(c,dark,cl(late*.85+(fine-.55)*.9+pore*.45));
+ return[fine*.12-pore*.22-late*.06,c,cl((95+pore*110+late*25)/255)*255]},1024,2);
+const oak=wood([48,18,5],[138,72,28],[196,126,62]),teak=wood([36,13,5],[112,52,24],[170,92,44]),walnut=wood([16,8,4],[68,37,21],[134,82,46]);
 const leather=surface((u,v)=>{const a=noise(u*48,v*48,48),b=noise(u*128,v*128,128),h=Math.abs(a-.5)*2.2+b*.5;return[h,[20+h*22,18+h*18,19+h*18],185-h*55]});
 const brushed=surface((u,v)=>{const s=noise(u*4,v*256,256)*.6+noise(u*16,v*256,256)*.4;return[s*.12,[255,255,255],150+s*105]});
 /* studio environment: dark room with large softboxes, so metal and lacquer show real highlights */
@@ -36,19 +42,21 @@ const skin=(m,set,color,o={})=>{Object.assign(m,set,{color:new T.Color(color),ro
 const done=new Set();
 for(const[root,set]of[[M.G,oak],[M.H,teak],[M.P,walnut]])root.traverse(o=>{const m=o.material;if(!o.isMesh||!m)return;
  const box=o.geometry.type==='BoxGeometry';
- if(box&&m.clearcoat&&m.map){fit(o.geometry);if(!done.has(m))skin(m,set,0xffffff,{roughness:.55,clearcoat:.8,clearcoatRoughness:.12})}
+ if(box&&m.clearcoat&&m.map){fit(o.geometry);if(!done.has(m))skin(m,set,0xffffff,{roughness:.75,clearcoat:1,clearcoatRoughness:.07,envMapIntensity:.75})}
  else if(box&&m.bumpMap&&!m.map){fit(o.geometry);if(!done.has(m))skin(m,leather,0xffffff,{roughness:.8,clearcoat:.25,clearcoatRoughness:.4})}
  else if(m.metalness===1&&!done.has(m)){m.roughnessMap=brushed.roughnessMap;m.roughness=.3;m.needsUpdate=true}
  done.add(m)});
 S.children.forEach(o=>{if(o.isMesh&&o.geometry.type==='ExtrudeGeometry'){skin(o.material,walnut,0xffffff,{metalness:0,roughness:.45,clearcoat:1,clearcoatRoughness:.08});for(const k of['map','normalMap','roughnessMap']){const t=o.material[k]=walnut[k].clone();t.repeat.set(.14,.14);t.needsUpdate=true}}});
 for(const m of[metal,gold]){m.roughnessMap=brushed.roughnessMap;m.roughness=.34;m.metalness=1;m.needsUpdate=true}
+R.toneMapping===T.NoToneMapping&&(R.toneMappingExposure=1);
+M.G.traverse(o=>{const m=o.material;if(o.isMesh&&o.geometry.type==='LatheGeometry'&&m.map){Object.assign(m,{bumpMap:walnut.roughnessMap,bumpScale:.008,clearcoat:1,clearcoatRoughness:.07,envMapIntensity:.8});m.needsUpdate=true}});
 /* controls */
 const add2=(geo,m,x,y,z,p)=>{const o=add(geo,m,x,y,z,p);return o};
 const std=o=>new T.MeshStandardMaterial(o);
 const text=(lines,bg,fg,w=256,h=256)=>cv(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';lines.forEach(([t,s,y])=>{g.font=`700 ${s}px sans-serif`;g.fillText(t,w/2,y*h)})});
 const flat=(w,h,c,x,y,z,p)=>{const o=add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx(c),toneMapped:false}),x,y,z,p);o.rotation.x=-Math.PI/2;return o};
 const ctl=[],lamps=[],dials=[];
-for(const[root,y,z,body,trim]of[[M.G,-2.2,4.25,oak,0xc9a056],[M.H,-2.95,4,teak,0xd5d8dc],[M.P,-1.15,4.45,leather,0xd5d8dc]]){
+for(const[root,y,z,body,trim]of[[M.G,-2.45,4.85,oak,0xc9a056],[M.H,-2.95,4,teak,0xd5d8dc],[M.P,-1.15,4.45,leather,0xd5d8dc]]){
  const d=new T.Group();d.position.set(0,y,z);root.add(d);
  const shell=std({...body,roughness:.6}),rim=std({color:trim,metalness:1,roughness:.28,roughnessMap:brushed.roughnessMap});
  const bx=new T.BoxGeometry(9.2,.45,1.6);fit(bx);add(bx,shell,0,0,0,d);
@@ -85,9 +93,16 @@ const set=v=>{vol.value=Math.max(0,Math.min(1,v));vol.dispatchEvent(new Event('i
 const run=a=>{if(a==='play')cur?setPlay(!playing):crate[0]?put(crate[0]):toast('Search for a song first');else if(+a){if(+a!==rpm)$('speed').click()}else $(a).click()};
 let turn=null;
 addEventListener('pointerdown',e=>{if(e.target!==el)return;const c=pick(e);if(!c)return;e.stopPropagation();
- if(c.act==='vol'){el.setPointerCapture(e.pointerId);turn={x:e.clientX,y:e.clientY,v:+vol.value,moved:false}}
+ if(c.act==='vol'){el.setPointerCapture(e.pointerId);turn={x:e.clientX,y:e.clientY,v:+vol.value,moved:false};
+  if(c.o.userData.crank){const r=el.getBoundingClientRect(),w=c.o.parent.getWorldPosition(new T.Vector3()),
+   face=new T.Vector3(0,0,1).applyQuaternion(c.o.parent.getWorldQuaternion(new T.Quaternion())).dot(C.getWorldPosition(new T.Vector3()).sub(w).normalize());
+   w.project(C);const cx=r.left+(w.x+1)/2*r.width,cy=r.top+(1-w.y)/2*r.height;
+   /* seen nearly edge-on a circle is unreadable, so fall back to a straight drag */
+   if(Math.abs(face)>.35)turn.ring={cx,cy,dir:Math.sign(face),a:Math.atan2(e.clientY-cy,e.clientX-cx)}}}
  else{const y=c.o.position.y;if(!c.busy){c.busy=true;c.o.position.y-=.09;setTimeout(()=>{c.o.position.y=y;c.busy=false},140)}run(c.act)}},true);
-addEventListener('pointermove',e=>{if(!turn){if(e.target===el&&!e.buttons)el.style.cursor=pick(e)?'pointer':'';return}e.stopPropagation();const d=e.clientX-turn.x+turn.y-e.clientY;if(Math.abs(d)>4)turn.moved=true;if(turn.moved)set(turn.v+d/160)},true);
+addEventListener('pointermove',e=>{if(!turn){if(e.target===el&&!e.buttons)el.style.cursor=pick(e)?'pointer':'';return}e.stopPropagation();const d=e.clientX-turn.x+turn.y-e.clientY;if(Math.hypot(e.clientX-turn.x,e.clientY-turn.y)>4)turn.moved=true;if(!turn.moved)return;
+ const g=turn.ring;if(!g){set(turn.v+d/160);return}
+ const a=Math.atan2(e.clientY-g.cy,e.clientX-g.cx),step=Math.atan2(Math.sin(a-g.a),Math.cos(a-g.a));g.a=a;set(+vol.value+g.dir*step/4.7)},true);
 addEventListener('pointerup',e=>{if(!turn)return;e.stopPropagation();if(!turn.moved)set(turn.v>=.99?0:turn.v+.1);turn=null},true);
 addEventListener('pointercancel',()=>turn=null,true);
 el.addEventListener('wheel',e=>{if(pick(e)?.act!=='vol')return;e.preventDefault();set(+vol.value-Math.sign(e.deltaY)*.05)},{passive:false});

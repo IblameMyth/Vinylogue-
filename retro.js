@@ -1,6 +1,7 @@
 /* retro model: a horn gramophone; the record is shared with the modern deck */
 (()=>{
 const T=THREE,G=new T.Group();G.visible=false;S.add(G);
+const lids=[]; /* [lid, support rods, open pose, closed pose]; pose = [angle, height, length, depth] */
 const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
 const grain=(g,w,h,base,across)=>{g.save();if(across){g.translate(w,0);g.rotate(Math.PI/2);[w,h]=[h,w]}
 g.fillStyle=base;g.fillRect(0,0,w,h);const R2=(a,b)=>a+Math.random()*(b-a);
@@ -63,7 +64,7 @@ for(const x of[-3.4,3.4])b(.2,6.6,.55,x,3.3,.1,leather,lid);
 for(const y of[.1,6.5])b(7,.2,.55,0,y,.1,leather,lid);
 const plate=std({metalness:.6,roughness:.35,map:tex(512,256,g=>{g.fillStyle='#b9923f';g.fillRect(0,0,512,256);g.strokeStyle='#3a2a08';g.lineWidth=8;g.strokeRect(16,16,480,224);g.fillStyle='#2a1c04';g.font='italic 700 76px serif';g.textAlign='center';g.fillText('Vinylogue',256,135);g.font='30px serif';g.fillText('portable gramophone',256,190)})});
 b(2.2,1.1,.04,0,4.3,-.08,plate,lid);
-rod([[-3.95,.2,-1.6],[-4.05,1.4,-3],[-4,2.3,-3.9]],.05,chrome);
+lids.push([lid,[rod([[-3.95,.2,-1.6],[-4.05,1.4,-3],[-4,2.3,-3.9]],.05,chrome)],[-.5,.18,.82,1],[Math.PI/2,1,1.07,2.2]]);
 /* gooseneck tone arm and sound box */
 
 /* side crank */
@@ -135,7 +136,7 @@ for(const[px,t,act]of[[450,'▶❚❚','play'],[700,'▶▶|','next']]){const[x,
 const top=new T.Group();top.position.set(0,.55,-3.1);top.rotation.x=-.75;H.add(top);
 b(8.4,4.4,.22,0,2.2,-.15,wood,top);for(const x of[-4.08,4.08])b(.24,4.4,.55,x,2.2,.2,wood,top);b(8.4,.24,.55,0,4.3,.2,wood,top);
 b(2.6,.5,.02,0,2.7,-.02,std({transparent:true,metalness:.8,roughness:.3,map:tex(512,100,g=>{g.fillStyle='#e6d3a8';g.font='600 60px serif';g.textAlign='center';g.fillText('V I N Y L O G U E',256,70)})}),top);
-for(const x of[-3.9,3.9])add(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(x,.5,-1.7),new T.Vector3(x,2,-3.4)),8,.045,10),steel,0,0,0,H);
+lids.push([top,[-3.9,3.9].map(x=>add(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(x,.5,-1.7),new T.Vector3(x,2,-3.4)),8,.045,10),steel,0,0,0,H)),[-.75,.55,1,1],[Math.PI/2,1.36,1.41,1.7]]);
 }
 /* working buttons and a tone arm that follows the song, on both older models */
 let mode='modern';const modernKeys=keys.slice(),sets={modern:modernKeys},arms={};
@@ -164,7 +165,10 @@ knob(H,0,-1.45,3.17,.3,steel,true);
 const crank=(p,x,y,z,side,m)=>{const o=new T.Group();o.position.set(x,y,z);o.rotation.y=side;p.add(o);const k=new T.Group();o.add(k);
  add(new T.CylinderGeometry(.34,.38,.14,40),m,0,0,.05,o).rotation.x=Math.PI/2;
  add(new T.TubeGeometry(new T.CatmullRomCurve3([[0,0,0],[0,0,.45],[.75,-.5,.5],[.8,-.55,.7]].map(v=>new T.Vector3(...v)),false,'catmullrom',.2),48,.11,20),m,0,0,0,k);
- add(new T.CylinderGeometry(.2,.16,.7,32),black,.8,-.55,1.05,k).rotation.x=Math.PI/2;vols.push(k);spin.push([k,'z',-1])};
+ add(new T.CylinderGeometry(.2,.16,.7,32),black,.8,-.55,1.05,k).rotation.x=Math.PI/2;
+ const hit=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
+ add(new T.SphereGeometry(.65,16,12),hit,.8,-.55,.85,k).castShadow=false;add(new T.SphereGeometry(.6,16,12),hit,.3,-.2,.45,k).castShadow=false;
+ k.userData.crank=true;vols.push(k);spin.push([k,'z',-1])};
 crank(G,-.2,-1,2.95,0,gold);crank(P,4.2,-.6,1.2,Math.PI/2,steel)}
 const volume=$('vol'),ptr=new T.Vector2(),caster=new T.Raycaster();let turn=null;
 R.domElement.addEventListener('pointerdown',e=>{const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);caster.setFromCamera(ptr,C);
@@ -173,6 +177,10 @@ R.domElement.addEventListener('pointerdown',e=>{const r=R.domElement.getBounding
 R.domElement.addEventListener('pointermove',e=>{if(!turn)return;e.stopImmediatePropagation();volume.value=Math.max(0,Math.min(1,turn.v+(e.clientX-turn.x-e.clientY+turn.y)/180));volume.dispatchEvent(new Event('input'));toast('Volume '+Math.round(volume.value*100)+'%')},true);
 for(const n of['pointerup','pointercancel'])R.domElement.addEventListener(n,()=>turn=null);
 (function turnParts(){requestAnimationFrame(turnParts);for(const[k,axis,d]of spin)k.rotation[axis]=d*(volume.value-.5)*4.7})();
+/* the Lid button also swings the 80s and 2000s lids; the modern lid keeps its own handler */
+let shut=0,swing=0;$('lid').addEventListener('click',()=>shut=1-shut);
+(function hinge(){requestAnimationFrame(hinge);swing+=(shut-swing)*.12;if(Math.abs(shut-swing)<.002)swing=shut;
+ for(const[g,stays,a,b]of lids){const[r,y,l,d]=a.map((v,i)=>v+(b[i]-v)*swing);g.rotation.x=r;g.position.y=y;g.scale.y=l;g.scale.z=d;stays.forEach(s=>s.visible=swing<.05)}})();
 /* switch between the models: scale, height and floor level for each */
 const models={modern:[null,1,0,-1],retro:[G,.88,.3,-2.71],case:[P,.95,-.35,-1.42],hifi:[H,.87,1.15,-3.21]};
 let hidden=[];
@@ -192,7 +200,6 @@ function use(m){if(!models[m])m='modern';if(m!==mode){
 function fit(){
  const el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
  C.zoom=1;C.clearViewOffset();C.updateProjectionMatrix();
- if(mode==='modern'&&innerWidth>760)return;
  C.updateMatrixWorld();S.updateMatrixWorld(true);
  let x0=9,x1=-9,y0=9,y1=-9;const v=new T.Vector3();
  (function walk(o){if(!o.visible||o===lid)return;
@@ -202,9 +209,13 @@ function fit(){
  if(x1<x0)return;
  const top=Math.max(0,ui.getBoundingClientRect().bottom-el.getBoundingClientRect().top+8),free=Math.max(.3,(h-top-8)/h);
  const k=Math.min(1.94/(x1-x0),2*free/(y1-y0),1.5),mid=-(top-8)/h;
- C.zoom=k;C.setViewOffset(w,h,k*(x0+x1)/2*w/2,(mid-k*(y0+y1)/2)*h/2,w,h);C.updateProjectionMatrix()}
-let due=[];const refit=()=>{due.forEach(clearTimeout);due=[60,700].map(t=>setTimeout(fit,t))};
-new ResizeObserver(refit).observe(R.domElement);addEventListener('resize',refit);
+ const want=[k,k*(x0+x1)/2*w/2,(mid-k*(y0+y1)/2)*h/2];
+ /* zoom out at once so nothing gets sliced; ease everything else */
+ if(!view||view[3]!==mode||view[4]!==w+'x'+h)view=[...want,mode,w+'x'+h];
+ else{view[0]=want[0]<view[0]?want[0]:view[0]+(want[0]-view[0])*.08;for(const i of[1,2])view[i]+=(want[i]*view[0]/want[0]-view[i])*.25}
+ C.zoom=view[0];C.setViewOffset(w,h,view[1],view[2],w,h);C.updateProjectionMatrix()}
+let view=null;(function frame(){requestAnimationFrame(frame);fit()})();
+const refit=()=>{view=null};
 ui.onclick=e=>{const b=e.target.closest('button');if(b)use(b.dataset.m)};
 let saved='modern';try{saved=localStorage.getItem('model')||saved}catch{}use(saved);window.RM={G,P,H,sets,vols};
 })();
