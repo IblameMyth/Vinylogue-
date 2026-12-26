@@ -149,11 +149,11 @@ function addTrack(src,id,title,artist){const t={src,id,title,artist,color:colors
  b.onclick=()=>put(t);b.ondragstart=()=>busy=t;t.el=b;$('list').append(b)}
 R.domElement.ondragover=e=>e.preventDefault();
 R.domElement.ondrop=e=>{e.preventDefault();busy&&put(busy);busy=null};
-async function setPlay(on){if(!cur)return open('crate');try{await P[cur.src][on?'play':'pause']();playing=on;if(on)parked=false;$('play').textContent=on?'Pause':'Play'}catch(e){say(e.message);open('crate')}}
+async function setPlay(on){if(!cur)return panel('crate');try{await P[cur.src][on?'play':'pause']();playing=on;if(on)parked=false;$('play').textContent=on?'Pause':'Play'}catch(e){say(e.message);panel('crate')}}
 async function put(t){try{if(cur)await P[cur.src].pause();playing=false;cur=t;if(t.src!=='youtube')$('yt').style.display='none';await P[t.src].load(t);
  record.visible=true;record.position.y=2.2;paintLabel(t);$('title').textContent=t.title;$('artist').textContent=t.artist;
  const drop=()=>{record.position.y+=(.25-record.position.y)*.18;if(record.position.y>.26)requestAnimationFrame(drop);else record.position.y=.25};drop();
- if(innerWidth<760)open();await setPlay(true)}catch(e){say(e.message);open('crate')}}
+ if(innerWidth<760)panel();await setPlay(true)}catch(e){say(e.message);panel('crate')}}
 function next(){if(crate.length)put(crate[(crate.indexOf(cur)+1)%crate.length])}
 
 /* Search: YouTube Data API with the site's key, no user login */
@@ -178,14 +178,14 @@ $('go').onclick=()=>search();
 $('q').onkeydown=e=>{if(e.key==='Enter')search()};
 async function search(autoplay){const q=$('q').value.trim();if(!q)return;
  const link=q.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);if(link){addTrack('youtube',link[1],'YouTube song','From your link');searched=q;return put(crate[crate.length-1])}
- open('crate');
+ panel('crate');
  if(!window.CONFIG?.youtubeApiKey)return say('Site owner: add youtubeApiKey in config.js.');
  say('Searching…');$('list').textContent='';
  try{const found=await find(q);$('list').textContent='';crate=[];found.forEach((f,i)=>{if(f[4]&&!found[i-1]?.[4]){const h=document.createElement('h3');h.textContent='Remixes and other versions';$('list').append(h)}addTrack(...f)});say(found.length?'':'No songs found. Try another name.');if(autoplay&&found.length){await put(crate[0]);searched=q}}catch(err){say(err instanceof TypeError?'Could not reach YouTube. Check your connection or ad blocker.':err.message)}}
 $('files').onchange=e=>[...e.target.files].forEach(f=>addTrack('file',URL.createObjectURL(f),f.name.replace(/\.\w+$/,''),'From this device'));
 /* Controls */
-function open(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===id))}
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>open(b.classList.contains('on')?null:b.dataset.p));
+function panel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===id))}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>panel(b.classList.contains('on')?null:b.dataset.p));
 $('play').onclick=()=>{const q=$('q').value.trim();if(q&&q!==searched&&!playing)return search(true);setPlay(!playing)};$('next').onclick=next;
 $('speed').onclick=()=>{rpm=rpm<40?45:33;$('speed').textContent=rpm+' rpm';au.playbackRate=rpm>40?1.25:1;yp?.setPlaybackRate?.(au.playbackRate)};
 $('vol').oninput=e=>{cur&&P[cur.src].vol(+e.target.value);au.volume=e.target.value};
@@ -213,11 +213,11 @@ const showTab=n=>document.querySelector('[data-tab="'+n+'"]').click();
 async function playList(load){showTab('list');say('Loading…');try{const found=await load();$('list').textContent='';crate=[];found.forEach(f=>addTrack('youtube',...f));say(found.length?'':'No playable songs here.');if(crate.length)await put(crate[0])}catch(e){say(e.message)}}
 const fromList=id=>async()=>(await mine('playlistItems',{part:'snippet',playlistId:id})).map(v=>v.snippet).filter(v=>v.videoOwnerChannelTitle).map(v=>[v.resourceId.videoId,v.title,v.videoOwnerChannelTitle.replace(/ - Topic$/,'')]);
 const liked=async()=>(await mine('videos',{part:'snippet',myRating:'like'})).filter(v=>v.snippet.categoryId==='10').map(v=>[v.id,v.snippet.title,v.snippet.channelTitle.replace(/ - Topic$/,'')]);
-async function library(){open('crate');showTab('pls');const box=$('pls');box.textContent='Loading your playlists…';
+async function library(){panel('crate');showTab('pls');const box=$('pls');box.textContent='Loading your playlists…';
  try{const lists=await mine('playlists',{part:'snippet,contentDetails',mine:true});box.textContent='';
   const row=(name,info,load)=>{const b=document.createElement('button');b.className='track';b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;b.onclick=()=>playList(load);box.append(b);return b};
   row('Liked music','From your likes',liked);
   lists.forEach(l=>{const b=row(l.snippet.title,l.contentDetails.itemCount+' songs',fromList(l.id)),img=l.snippet.thumbnails?.default?.url;if(img)b.firstChild.style.setProperty('--art','url('+img+')')});
  }catch(e){box.textContent=e.message}}
 $('g').onclick=async()=>{if(token)return library();try{if(!window.google?.accounts)await loadScript('https://accounts.google.com/gsi/client');
- google.accounts.oauth2.initTokenClient({client_id:window.CONFIG?.googleClientId||'10429581879-j7k021v1g7vo628dt4qk82imqrks644j.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/youtube.readonly',callback:t=>{if(!t.access_token){open('crate');return say('Sign-in was cancelled.')}token=t.access_token;$('g').textContent='My library';setTimeout(()=>token='',(t.expires_in||3600)*1000);library()},error_callback:err=>{open('crate');say(err.type==='popup_failed_to_open'?'Your browser blocked the Google window. Allow pop-ups for this site, then click Sign in again.':'Google sign-in did not finish: '+(err.message||err.type))}}).requestAccessToken()}catch(e){open('crate');say(e.message)}};
+ google.accounts.oauth2.initTokenClient({client_id:window.CONFIG?.googleClientId||'10429581879-j7k021v1g7vo628dt4qk82imqrks644j.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/youtube.readonly',callback:t=>{if(!t.access_token){panel('crate');return say('Sign-in was cancelled.')}token=t.access_token;$('g').textContent='My library';setTimeout(()=>token='',(t.expires_in||3600)*1000);library()},error_callback:err=>{panel('crate');say(err.type==='popup_failed_to_open'?'Your browser blocked the Google window. Allow pop-ups for this site, then click Sign in again.':'Google sign-in did not finish: '+(err.message||err.type))}}).requestAccessToken()}catch(e){panel('crate');say(e.message)}};
