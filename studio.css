@@ -33,3 +33,27 @@
 .mdock button{flex:1;transition:scale .2s}.mdock button:hover{scale:1.25}
 .pop{position:fixed;right:16px;top:84px;z-index:20;padding:10px 16px;border-radius:16px;max-width:280px;translate:120% 0;opacity:0;transition:.3s;pointer-events:none}.pop.show{translate:0;opacity:1}
 .calm *,.calm *::after{animation:none!important}@media(prefers-reduced-motion:reduce){.kit *,.card.k,.card.k *{animation:none!important;transition:none!important}}
+
+/* v22: one bento + liquid glass tile for every surface */
+:root{--edge:inset 1px 1px 1px #ffffffa0,inset -1px -1px 1px #ffffff45,inset 0 0 22px #ffffff14,0 16px 36px #0006}
+.card,.tile,.side>*:not(input,a,.seg),.panel,#now,header,.dock{border:1px solid #ffffff2e!important;box-shadow:var(--edge)!important;backdrop-filter:blur(20px) saturate(2);-webkit-backdrop-filter:blur(20px) saturate(2)}
+.kit>.hero-k,.side>.nowc{background-color:#ff4fa338!important}.kit>.art,.side>.ringc{background-color:#8b5cff40!important}.kit>.ipod,.side>.dialc{background-color:#2de2e626!important}.kit>.cta,.kit>.stat{background-color:#ffb02e2b!important}
+@media(min-width:1200px){
+ body{--col:clamp(270px,22vw,340px)}
+ body:not(.zen) .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;align-content:start;gap:12px;width:var(--col);top:16px;bottom:16px}
+ .side>*{grid-column:1/-1;margin:0;min-width:0}
+ .side>.ringc,.side>.dialc{grid-column:span 1;text-align:center}
+ header{top:16px}
+ #now{bottom:100px;width:min(520px,calc(100vw - 2*var(--col) - 64px));padding:14px 18px;border-radius:26px;background:#ffffff14}
+ .dock{width:calc(100vw - 2*var(--col) - 64px);flex-wrap:wrap;justify-content:center;border-radius:28px!important}
+ body:has(.dock) #now{bottom:136px}
+ .panel{width:var(--col);right:16px;top:16px;bottom:16px}
+}
+@media(max-width:760px){body[data-view=more] .side{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px}.side>*{grid-column:1/-1}.side>.ringc,.side>.dialc{grid-column:span 1}}
+.bb>.k.s2{grid-column:span 2}.bb>.k.s3{grid-column:span 3}.bb>.k.s4{grid-column:span 4}.bb>.k.s6{grid-column:1/-1}.bb>.k{text-align:left}.bb>.card[class*=b-f]{grid-column:span 2}
+.bb>.k::after{display:block}
+@media(max-width:760px){.bb>.k.k{grid-column:1/-1}}
+.sw{white-space:nowrap}
+@media(min-width:1200px){.dock .search{flex:1 1 90px;min-width:90px}}
+@media(min-width:1200px){.dock #vol{width:64px}}
+@media(min-width:1200px) and (max-width:1599px){.dock #mute{display:none}.dock .search{min-width:150px}}

@@ -408,7 +408,7 @@ const w=make('div','welcome',`<div class="w-in">
 <h1>Your music, on vinyl</h1><p class="lead">Spin <b id="rot">Bollywood classics</b> on a deck you can touch.</p>
 <div class="cta"><button id="w-go" class="main glow">Sign in with Google</button><button id="w-skip">Continue without signing in</button></div><p id="w-msg" role="status"></p>
 <div class="w-mq"><div>${'<span>Jazz ♫ Lo-fi ♫ Romantic ♫ Party ♫ 90s ♫ Retro ♫ </span>'.repeat(2)}</div></div>
-<div class="bento">${[['◉','A real deck','Drop the needle, scratch the record and close the lid.'],['⌘','Quick commands','Press Ctrl K to search or control the player.'],['☾','Sleep timer','The music stops while you drift off.']].map(([i,t,d])=>`<section class="card glass"><i>${i}</i><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
+<div class="bento">${[['◉','A real deck','Drop the needle, scratch the record and close the lid.'],['☾','Sleep timer','The music stops while you drift off.']].map(([i,t,d])=>`<section class="card glass"><i>${i}</i><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
 <a href="privacy.html">Privacy policy</a></div>`);
 const msg=w.querySelector('#w-msg'),enter=()=>{w.classList.add('gone');setTimeout(()=>w.hidden=true,500)},showWelcome=()=>{w.hidden=false;w.classList.remove('gone')};
 let n=0;setInterval(()=>{const r=w.querySelector('#rot');r.textContent=['Bollywood classics','late night jazz','your own playlists','90s hits'][++n%4];r.classList.remove('gen');void r.offsetWidth;r.classList.add('gen')},2400);
@@ -662,16 +662,7 @@ const enter=()=>{if(!w.hidden)w.querySelector('#w-skip').click()};
 const playSong=f=>{enter();let t=crate.find(x=>x.id===f[1]);if(!t){addTrack(...f);t=crate[crate.length-1]}put(t)};
 
 /* dashboard bento: library, continue listening, saved songs, moods */
-const dash=el('section','studio-grid',`<div class="tile t-lib"><h3>Your library</h3><div class="nums"><p><b></b>saved songs</p><p><b></b>playlists</p></div></div>
-<div class="tile t-last"><h3>Continue listening</h3><p></p></div>`);
-w.querySelector('.cta').after(dash);
-const $d=s=>document.querySelector('.welcome '+s),resume=chip($d('.t-last'),'Play',()=>{const l=read('last');if(l)playSong(l)},'main');
-let drawn='';
-function dashDraw(){const l=read('last'),n=session?.lists?.length||0,key=JSON.stringify([l,favs,n]);if(key===drawn)return;drawn=key;
- const nums=document.querySelectorAll('.t-lib .nums b');nums[0].textContent=favs.length;nums[1].textContent=n;
- $d('.t-last p').textContent=l?l[2]+', '+l[3]:'Your last song will wait here.';resume.hidden=!l;
-}
-
+w.querySelector('.cta').after(el('section','studio-grid'));
 /* player: queue, sleep timer, quick controls */
 const card=(cls,title)=>el('section','card glass studio '+cls,`<h4>${title}</h4><div></div>`);
 const queue=card('queue','Queue'),sleep=card('sleep','Sleep timer'),ctl=card('ctl','Quick controls');
@@ -710,7 +701,7 @@ function plDraw(){const t=tracks(),s=[...t];
 sort.onchange=plDraw;new MutationObserver(plDraw).observe($('pls'),{childList:true});plDraw();
 chip(bar,'Surprise me',()=>{const t=tracks();t.length?t[Math.floor(Math.random()*t.length)].click():toast('Add a playlist first')},'main');
 
-setInterval(()=>{dashDraw();queueDraw();left.textContent=until?Math.ceil((until-Date.now())/6e4)+' min left':'';
+setInterval(()=>{queueDraw();left.textContent=until?Math.ceil((until-Date.now())/6e4)+' min left':'';
  if(cur?.src==='youtube')store.set('last',JSON.stringify(['youtube',cur.id,cur.title,cur.artist]))},700);
 })();
 ;
@@ -781,7 +772,7 @@ const grid=box('bb'),hero=box('tile b-hero');
 for(const x of['.pill','.hero','h1','.lead','.cta','#w-msg'])q(x)&&hero.append(q(x));
 hero.append(box('beam'));
 const cards=[...w.querySelectorAll('.bento .card')];cards.forEach((c,i)=>c.classList.add('b-f'+i));
-grid.append(hero,...[q('.t-find'),q('.t-last'),q('.t-lib'),q('.flow'),...cards,q('.w-mq')].filter(Boolean));
+grid.append(hero,...[q('.t-find'),q('.flow'),...cards,q('.w-mq')].filter(Boolean));
 q('.w-in').prepend(grid);q('.bento')?.remove();q('.studio-grid')?.remove()})();
 /* ===== now playing, synced between devices signed in to the same account ===== */
 (()=>{let dev=store.get('device');if(!dev){dev=Math.random().toString(36).slice(2);store.set('device',dev)}
