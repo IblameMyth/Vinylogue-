@@ -1,0 +1,16 @@
+/* Record-shop look: cover-art ambience, display type, sleeves for playlists */
+#ambient{position:fixed;inset:-80px;background:center/cover;filter:blur(80px) saturate(1.6);opacity:0;transition:opacity 1.2s;pointer-events:none}
+#ambient.on{opacity:.28}
+h2,#now b,.welcome h1,.clock{font-family:"Bricolage Grotesque","Instrument Sans",sans-serif}
+#now b{font-size:21px;letter-spacing:-.01em}
+#seek{appearance:none;-webkit-appearance:none;height:6px!important;border-radius:9px;background:linear-gradient(90deg,var(--hot),var(--cool)) 0/var(--fill,0%) 100% no-repeat,#ffffff1f}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,var(--hot) 0 30%,#111 34% 62%,#eee 66%)}
+#seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink)}
+/* playlist sleeves: the record slides out on hover */
+#pls{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 36px}
+#pls>p,#pls>.chip{grid-column:1/-1}
+#pls .track{flex-direction:column;align-items:flex-start;gap:10px;padding:0;overflow:visible;background:none}
+#pls .track .disc{position:relative;width:100%;height:auto;aspect-ratio:1;border-radius:10px;background:var(--art,linear-gradient(135deg,#7a5cff,#ff4fc3)) center/cover;box-shadow:0 14px 30px #000a;z-index:1}
+#pls .track .disc::after{content:"";position:absolute;inset:6%;border-radius:50%;z-index:-1;background:radial-gradient(circle,var(--hot) 0 17%,#0000 18%),repeating-radial-gradient(#0b0b0d 0 2px,#2b2b31 3px 4px);transition:transform .35s}
+#pls .track:hover .disc::after,#pls .track:focus-visible .disc::after{transform:translateX(24%) rotate(90deg)}
+@media(max-width:760px){#pls{grid-template-columns:repeat(2,1fr);gap:20px 28px}}
