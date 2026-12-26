@@ -1,4 +1,4 @@
-# Vinyl Room
+# Vinylogue
 
 Visitors search and play songs from YouTube. No login.
 
