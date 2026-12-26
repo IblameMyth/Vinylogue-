@@ -408,7 +408,7 @@ const w=make('div','welcome',`<div class="w-in">
 <h1>Your music, on vinyl</h1><p class="lead">Spin <b id="rot">Bollywood classics</b> on a deck you can touch.</p>
 <div class="cta"><button id="w-go" class="main glow">Sign in with Google</button><button id="w-skip">Continue without signing in</button></div><p id="w-msg" role="status"></p>
 <div class="w-mq"><div>${'<span>Jazz ♫ Lo-fi ♫ Romantic ♫ Party ♫ 90s ♫ Retro ♫ </span>'.repeat(2)}</div></div>
-<div class="bento">${[['◉','A real deck','Drop the needle, scratch the record and close the lid.'],['♫','Your playlists','Sign in, add your YouTube handle and play your playlists.'],['⌘','Quick commands','Press Ctrl K to search or control the player.'],['☾','Sleep timer','The music stops while you drift off.']].map(([i,t,d])=>`<section class="card glass"><i>${i}</i><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
+<div class="bento">${[['◉','A real deck','Drop the needle, scratch the record and close the lid.'],['⌘','Quick commands','Press Ctrl K to search or control the player.'],['☾','Sleep timer','The music stops while you drift off.']].map(([i,t,d])=>`<section class="card glass"><i>${i}</i><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
 <a href="privacy.html">Privacy policy</a></div>`);
 const msg=w.querySelector('#w-msg'),enter=()=>{w.classList.add('gone');setTimeout(()=>w.hidden=true,500)},showWelcome=()=>{w.hidden=false;w.classList.remove('gone')};
 let n=0;setInterval(()=>{const r=w.querySelector('#rot');r.textContent=['Bollywood classics','late night jazz','your own playlists','90s hits'][++n%4];r.classList.remove('gen');void r.offsetWidth;r.classList.add('gen')},2400);
