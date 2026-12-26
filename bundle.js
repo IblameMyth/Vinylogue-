@@ -44,7 +44,7 @@ const labelMat=mat(0xffffff,.8,0,{envMapIntensity:.15});
 add(cyl(.9,.02),labelMat,0,.047,0,record);
 add(cyl(.07,.3),metal,-1,.45,0);
 function paintLabel(t){labelMat.map&&labelMat.map.dispose();labelMat.map=canvasTex(g=>{g.fillStyle=t.color;g.fillRect(0,0,512,512);g.strokeStyle='#ffffffaa';g.lineWidth=3;for(const r of[232,214]){g.beginPath();g.arc(256,256,r,0,6.3);g.stroke()}g.fillStyle='#fff';g.textAlign='center';g.font='600 40px sans-serif';g.fillText(t.title.slice(0,18),256,140);g.font='26px sans-serif';g.fillText(t.artist.slice(0,24),256,378);g.fillText('Side A',120,265);g.fillText('33 rpm',392,265)});labelMat.needsUpdate=true}
-paintLabel({color:'#c99a4a',title:'Vinyl Room',artist:'Long playing record'});
+paintLabel({color:'#c99a4a',title:'Vinylogue',artist:'Long playing record'});
 add(cyl(.72,.14),black,2.9,.07,-1.7);add(cyl(.6,.3),metal,2.9,.25,-1.7);ring(.66,.05,metal,2.9,.16,-1.7);ring(.3,.06,metal,2.9,.62,-1.7);
 const arm=new THREE.Group();arm.position.set(2.9,.66,-1.7);S.add(arm);
 const path=new THREE.CatmullRomCurve3([[0,0,-.5],[0,0,0],[0,0,1.4],[.16,0,2.3],[.02,-.03,2.95],[-.12,-.08,3.25]].map(p=>new THREE.Vector3(...p)));
@@ -55,7 +55,7 @@ const head=new THREE.Group();head.position.set(-.16,-.08,3.45);head.rotation.y=-
 add(box(.28,.07,.55),metal,0,0,0,head);add(box(.22,.14,.34),black,0,-.1,.05,head);add(cyl(.015,.14),mat(0xc0392b,.4),0,-.21,.18,head);add(box(.22,.025,.05),metal,.22,.02,.2,head);
 add(cyl(.05,.5),black,3.55,.25,.35);add(box(.22,.1,.12),metal,3.55,.52,.35);
 for(const[z,n,act]of[[.9,'NEXT','next'],[1.7,'MUTE','mute']]){add(cyl(.3,.06),black,3.5,.03,z);const kn=add(cyl(.25,.26),metal,3.5,.17,z);kn.userData.act=act;keys.push(kn);add(box(.04,.02,.18),black,3.5,.31,z-.12);print(n,3.5,z+.45,.8)}
-add(cyl(.07,.04),new THREE.MeshBasicMaterial({color:0xff5533}),3.5,.02,2.55);print('VINYL ROOM',.2,2.9,1.8);
+add(cyl(.07,.04),new THREE.MeshBasicMaterial({color:0xff5533}),3.5,.02,2.55);print('VINYLOGUE',.2,2.9,1.8);
 const lid=new THREE.Group();lid.position.set(0,.05,-3.1);S.add(lid);
 const acrylic=new THREE.MeshStandardMaterial({color:0xddeeff,transparent:true,opacity:.05,roughness:.05,envMapIntensity:.1,depthWrite:false});
 for(const[w,h,d,x,y,z]of[[8.4,.04,6.2,0,1.3,3.1],[8.4,1.3,.04,0,.65,0],[8.4,1.3,.04,0,.65,6.2],[.04,1.3,6.2,-4.2,.65,3.1],[.04,1.3,6.2,4.2,.65,3.1]]){const m=add(box(w,h,d),acrylic,x,y,z,lid);m.castShadow=false;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x9aa4ad,transparent:true,opacity:.5})))}
@@ -404,7 +404,7 @@ setInterval(()=>{if(playing)secs+=.5;const[p,d]=cur?P[cur.src].pos():[0,0];
 (()=>{
 const make=(tag,cls,html='',to=document.body)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;to.append(e);return e};
 const w=make('div','welcome',`<div class="w-in">
-<div class="hero"><div class="bigdisc"><span>VINYL</span></div></div>
+<div class="hero"><div class="bigdisc"><span>VINYLOGUE</span></div></div>
 <h1>Your music, on vinyl</h1><p class="lead">Spin <b id="rot">Bollywood classics</b> on a deck you can touch.</p>
 <div class="cta"><button id="w-go" class="main glow">Sign in with Google</button><button id="w-skip">Continue without signing in</button></div><p id="w-msg" role="status"></p>
 <div class="w-mq"><div>${'<span>Jazz ♫ Lo-fi ♫ Romantic ♫ Party ♫ 90s ♫ Retro ♫ </span>'.repeat(2)}</div></div>
