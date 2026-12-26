@@ -50,7 +50,8 @@ let card=e.parentElement;for(let i=0;i<3&&card&&!card.textContent.includes('Play
 if(!card||card===document.body||card.querySelector('#play,#title,canvas'))card=e.parentElement;card.style.setProperty('display','none','important')}};
 let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;hide()})}).observe(document.body,{childList:true,subtree:true});hide()})();
 </script>
-<script src="era.js?v=2"></script>
+<script src="era.js?v=3"></script>
+<script src="contact.js?v=1"></script>
 <script src="install.js?v=58"></script>
 </body>
 </html>
