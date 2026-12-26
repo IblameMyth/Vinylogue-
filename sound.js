@@ -16,22 +16,21 @@ const lidSound=m=>{log.push('lid '+m);
  else if(m==='case'){wood(1);hiss(1800,8,.03,.5,.07);tone(1400,.03,.15,'square',.07)} /* suitcase: thud, then the latches */
  else{wood(.7);tone(78,.3,.6,'sine',0,55)}};                                             /* large cabinet: deeper */
 
-/* each control has its own pitch, each era its own material */
-const PITCH={play:1,next:1.26,prev:.84,mute:.67,33:.94,45:1.41,shuffle:1.12,repeat:1.19};
+/* old decks: a soft, muffled key press. No buzzy waveforms or high ringing, which sounded cheap */
+const PITCH={play:.94,next:1.04,prev:.96,mute:.9,33:1,45:1.08,shuffle:1.06,repeat:1.02};
+const thock=(p,body,top,gain=1)=>{tone(body*p,.07,.32*gain,'sine',0,body*.6*p);hiss(top*p,.8,.018,.22*gain);tone(body*.8*p,.05,.1*gain,'sine',.045,body*.5*p)}; /* down, then a quieter release */
 const VOICE={
- retro:p=>{hiss(1300*p,5,.04,.8);tone(520*p,.12,.22,'triangle');tone(1370*p,.18,.07);hiss(900*p,4,.03,.5,.055)},   /* brass clunk */
- case: p=>{hiss(2400*p,3,.025,.9);tone(240*p,.05,.4,'triangle');hiss(1500*p,3,.02,.45,.07)},                     /* piano-key clack */
- hifi: p=>{hiss(3600*p,4,.012,.5);tone(880*p,.07,.2,'square');tone(1320*p,.09,.13,'sine',.05)},                  /* electronic chirp */
- modern:p=>{hiss(4200*p,2,.008,.45);tone(660*p,.09,.24,'sine',0,600*p)}};                                        /* soft tap */
+ retro:p=>thock(p,170,900),      /* wood and brass: deepest */
+ case: p=>thock(p,210,1200),     /* suitcase key */
+ hifi: p=>thock(p,250,1500,.85), /* cassette-deck key: a little lighter */
+ modern:p=>{hiss(4200*p,2,.008,.45);tone(660*p,.09,.24,'sine',0,600*p)}};                                        /* soft tap, unchanged */
 const last={};
 const press=a=>{a=String(a);const t=performance.now();if(t-(last[a]||0)<180)return;last[a]=t;const m=era();log.push(m+' '+a);
- VOICE[m](PITCH[a]||1);if(a==='33'||a==='45')tone(a==='33'?180:240,.22,.18,'sawtooth',.03,a==='33'?260:360)}; /* motor changing speed */
+ VOICE[m](PITCH[a]||1)};
 let step=null,tick=0;
 const volume=v=>{const s=Math.round(v*20);if(step===null||s===step){step=s;return}step=s;const t=performance.now();if(t-tick<45)return;tick=t;
  const m=era(),p=.7+v*.7;log.push(m+' volume');
- if(m==='retro'){hiss(1700*p,7,.022,.8);tone(700*p,.03,.14,'triangle')}else if(m==='case'){hiss(3000*p,5,.012,.7)}
- else if(m==='hifi'){tone(500+900*v,.04,.16,'square')}else{tone(900+700*v,.025,.16)}};
-
+ if(m==='modern')tone(900+700*v,.025,.16);else hiss((700+500*v)*(m==='hifi'?1.3:1),1,.012,.16)}; /* quiet detent */
 const vol=document.getElementById('vol');step=Math.round(vol.value*20);
 vol.addEventListener('input',()=>volume(+vol.value));
 /* on-screen buttons */
@@ -46,4 +45,10 @@ let was80=window.lidAt||0,wasM=typeof lid==='object'&&lid.rotation?Math.abs(lid.
  if((m==='case'||m==='hifi')&&was80<.96&&a>=.96)lidSound(m);
  if(m==='modern'&&wasM>.06&&b<=.06)lidSound(m);
  was80=a;wasM=b})();
+/* tone arm moved by hand: a soft rustle while it travels, a needle drop on release */
+let held=false,moved=0,ax=0,ay=0,lastMove=0;
+addEventListener('pointerdown',e=>{if(e.target!==R.domElement)return;ctx();held=true;moved=0;ay=arm.rotation.y;ax=arm.rotation.x},true);
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(held&&moved>.04){log.push('needle drop');tone(120,.09,.3,'sine',0,70);hiss(2500,.7,.03,.12);for(let i=1;i<6;i++)hiss(3000+Math.random()*2000,1,.008,.05+Math.random()*.05,i*.07)}held=false},true);
+(function follow(){requestAnimationFrame(follow);if(!held)return;const d=Math.abs(arm.rotation.y-ay)+Math.abs(arm.rotation.x-ax);ay=arm.rotation.y;ax=arm.rotation.x;moved+=d;
+ const t=performance.now();if(d>.002&&t-lastMove>55){lastMove=t;log.push('arm move');hiss(1100+Math.random()*500,.9,.09,Math.min(.16,.06+d*2))}})();
 })();

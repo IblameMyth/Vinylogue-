@@ -255,6 +255,32 @@ const room=new T.Scene();room.background=new T.Color(0x2a2623);
 for(const[x,y,z,w,h,i]of[[0,9,2,9,6,1.3],[-9,3,3,2,8,1.5],[9,4,-1,3,7,.9],[0,2,10,10,3,.5]]){const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:2}));q.position.set(x,y,z);q.lookAt(0,0,0);room.add(q)}
 const env=new T.PMREMGenerator(R).fromScene(room,.02).texture;
 for(const root of[G,P,H])root.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial){m.envMap=env;m.needsUpdate=true}});
+
+/* richer tone arms, and a warmer 80s deck: green leather, brass and deep teak */
+{
+const srgb=R.outputEncoding===T.sRGBEncoding,lin=h=>{const c=new T.Color(h);return srgb?c.convertSRGBToLinear():c};
+const mat=(h,o)=>{const m=std({envMap:env,...o});m.color.copy(lin(h));return m};
+const leather=tex(1024,1024,g=>{g.fillStyle='#123c2e';g.fillRect(0,0,1024,1024);for(let i=0;i<14000;i++){g.fillStyle=i%2?'rgba(120,190,150,.13)':'rgba(0,10,5,.35)';g.beginPath();g.ellipse(Math.random()*1024,Math.random()*1024,1+Math.random()*4,1+Math.random()*3,Math.random()*3,0,7);g.fill()}});
+leather.encoding=R.outputEncoding;
+Object.assign(alu,{map:leather,bumpMap:leather,bumpScale:.018,metalness:0,roughness:.48,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.6,needsUpdate:true});
+wrap.color.copy(lin(0xe6c8ae));
+P.traverse(o=>{const m=o.material;if(m&&m.metalness===1){m.color.copy(lin(0xd9ac55));m.roughness=.24;m.envMapIntensity=1.5;m.needsUpdate=true}});
+/* sound box face: spun metal ring around a ribbed mica diaphragm */
+const disc=(rim,mid)=>{const t=tex(512,512,g=>{const c=256,ring=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,r,0,7);g.fill()};ring(256,'#0b0908');ring(214,rim);ring(188,'#15100d');ring(166,mid);
+ g.lineWidth=3;for(let i=0;i<48;i++){const a=i/48*6.283;g.strokeStyle=i%2?'rgba(255,240,210,.28)':'rgba(0,0,0,.4)';g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*164,c+Math.sin(a)*164);g.stroke()}
+ for(const q of[130,92])  {g.strokeStyle='rgba(255,235,200,.4)';g.beginPath();g.arc(c,c,q,0,7);g.stroke()}ring(46,rim);ring(20,'#0b0908')});t.encoding=R.outputEncoding;return t};
+for(const[id,metalHex,rim,mid]of[['retro',0xc99a45,'#d8b46a','#5a2a14'],['case',0xd9ac55,'#dcb86c','#3c2418'],['hifi',0xd5d8dc,'#c9ccd0','#23262b']]){
+ const A=arms[id];A.clear();
+ const metal=mat(metalHex,{metalness:1,roughness:.2,envMapIntensity:1.5}),lacquer=mat(0x100c0a,{roughness:.18,clearcoat:1,clearcoatRoughness:.05});
+ const curve=new T.CatmullRomCurve3([[0,-.4,0],[0,.15,0],[.1,.4,.7],[.2,.4,1.9],[0,.25,2.9],[-.16,.1,3.4]].map(p=>new T.Vector3(...p)));
+ add(new T.TubeGeometry(curve,96,.12,24),metal,0,0,0,A);
+ for(const t of[.14,.5,.86]){const c=add(new T.TorusGeometry(.125,.035,12,32),t===.5?lacquer:metal,0,0,0,A);c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),curve.getTangentAt(t))}
+ add(new T.CylinderGeometry(.42,.42,.24,48),lacquer,-.16,.02,3.45,A).rotation.x=Math.PI/2;
+ add(new T.TorusGeometry(.4,.05,16,64),metal,-.16,.02,3.57,A);
+ add(new T.CircleGeometry(.37,64),mat(0xffffff,{map:disc(rim,mid),roughness:.25,metalness:.35,clearcoat:1}),-.16,.02,3.575,A);
+ add(new T.CylinderGeometry(.015,.03,.4,8),metal,-.16,-.45,3.45,A);
+}
+}
 }
 /* the 60s player keeps only what is built here: crank, volume and Play */
 const own60=new Set(G.children);(function only60(){requestAnimationFrame(only60);for(const o of G.children)if(!own60.has(o))o.visible=false})();
