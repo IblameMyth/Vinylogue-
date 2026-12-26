@@ -75,3 +75,5 @@ body:has(.panel.on) .side.right{visibility:hidden}
 .pl-head input{width:100%;min-height:44px;padding:10px 18px;border-radius:99px;border:1px solid var(--line);background:#ffffff0c;color:inherit;font:inherit;font-size:16px}
 #pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;align-content:start}
 @media(max-width:760px){.plpage{z-index:3;bottom:var(--nav);padding:calc(14px + env(safe-area-inset-top,0px)) 14px 20px}}
+.panel-x{float:right}
+@media(max-width:760px){.panel-x{display:none}}

@@ -63,10 +63,9 @@ parts.forEach(([t,el])=>{const b=document.createElement('button');b.textContent=
 const spy=()=>{let i=0;parts.forEach(([,el],n)=>{if(el.getBoundingClientRect().top<innerHeight*.55)i=n});if(w.scrollTop+w.clientHeight>=w.scrollHeight-4)i=parts.length-1;[...wn.children].forEach((b,n)=>b.classList.toggle('on',n===i))};
 w.addEventListener('scroll',spy,{passive:true});spy();
 })();
-/* desktop: Playlists button next to Songs */
-(()=>{const songs=document.querySelector('.dock [data-p]'),b=document.createElement('button');b.className='pl-btn';b.textContent='Playlists';songs.after(b);
-b.onclick=()=>{library()};
-songs.addEventListener('click',()=>showTab('list'))})();
+/* Playlists button in the bar, and a close button for the song results */
+(()=>{document.querySelector('.dock .pl-btn').onclick=()=>library();
+const x=document.createElement('button');x.type='button';x.className='chip panel-x';x.textContent='Close';x.onclick=()=>panel(null);$('crate').prepend(x)})();
 /* hide the right-hand cards while the song or playlist panel is open (does not depend on CSS) */
 (()=>{const panelEl=$('crate'),right=document.querySelector('.side.right'),update=()=>right.hidden=panelEl.classList.contains('on');
 new MutationObserver(update).observe(panelEl,{attributes:true,attributeFilter:['class']});update()})();
