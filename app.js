@@ -204,20 +204,28 @@ au.volume=.7;
 
 
 
-/* YouTube sign-in: playlists and liked music */
-let token='';
+/* YouTube sign-in: stays signed in across reloads */
+let session=null;try{session=JSON.parse(store.get('auth'))}catch{}
+let token=session?.token||'';
+const save=()=>store.set('auth',session?JSON.stringify(session):'');
+function ensure(){if(token&&Date.now()<session?.exp)return Promise.resolve();
+ return new Promise((ok,no)=>{if(!window.google?.accounts)return no(Error('Google is still loading. Try again in a moment.'));
+  google.accounts.oauth2.initTokenClient({client_id:window.CONFIG?.googleClientId||'10429581879-j7k021v1g7vo628dt4qk82imqrks644j.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/youtube.readonly',
+   callback:t=>{if(!t.access_token)return no(Error('Sign-in was cancelled.'));token=t.access_token;session={...session,token,exp:Date.now()+(t.expires_in-60)*1000};save();ok()},
+   error_callback:e=>no(Error(e.type==='popup_failed_to_open'?'Your browser blocked the Google window.':'Sign-in was not finished.'))}).requestAccessToken({prompt:session?.user?'':'select_account'})})}
 async function mine(path,p){let items=[],pageToken='';do{const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({maxResults:50,...p,pageToken}),{headers:{Authorization:'Bearer '+token}});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(r.status===401?'Sign in again.':plain(j.error?.message||'Could not load your library.'))}
   const j=await r.json();items.push(...j.items);pageToken=j.nextPageToken||''}while(pageToken&&items.length<500);return items}
 const showTab=n=>document.querySelector('[data-tab="'+n+'"]').click();
-async function playList(load){showTab('list');say('Loading…');try{const found=await load();$('list').textContent='';crate=[];found.forEach(f=>addTrack('youtube',...f));say(found.length?'':'No playable songs here.');if(crate.length)await put(crate[0])}catch(e){say(e.message)}}
+async function playList(load){try{await ensure()}catch(e){return say(e.message)}showTab('list');say('Loading…');try{const found=await load();$('list').textContent='';crate=[];found.forEach(f=>addTrack('youtube',...f));say(found.length?'':'No playable songs here.');if(crate.length)await put(crate[0])}catch(e){say(e.message)}}
 const fromList=id=>async()=>(await mine('playlistItems',{part:'snippet',playlistId:id})).map(v=>v.snippet).filter(v=>v.videoOwnerChannelTitle).map(v=>[v.resourceId.videoId,v.title,v.videoOwnerChannelTitle.replace(/ - Topic$/,'')]);
 const liked=async()=>(await mine('videos',{part:'snippet',myRating:'like'})).filter(v=>v.snippet.categoryId==='10').map(v=>[v.id,v.snippet.title,v.snippet.channelTitle.replace(/ - Topic$/,'')]);
-async function library(){panel('crate');showTab('pls');const box=$('pls');box.textContent='Loading your playlists…';
- try{const lists=await mine('playlists',{part:'snippet,contentDetails',mine:true});box.textContent='';
-  const row=(name,info,load)=>{const b=document.createElement('button');b.className='track';b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;b.onclick=()=>playList(load);box.append(b);return b};
-  row('Liked music','From your likes',liked);
-  lists.forEach(l=>{const b=row(l.snippet.title,l.contentDetails.itemCount+' songs',fromList(l.id)),img=l.snippet.thumbnails?.default?.url;if(img)b.firstChild.style.setProperty('--art','url('+img+')')});
- }catch(e){box.textContent=e.message}}
-$('g').onclick=async()=>{if(token)return library();try{if(!window.google?.accounts)await loadScript('https://accounts.google.com/gsi/client');
- google.accounts.oauth2.initTokenClient({client_id:window.CONFIG?.googleClientId||'10429581879-j7k021v1g7vo628dt4qk82imqrks644j.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/youtube.readonly',callback:t=>{if(!t.access_token){panel('crate');return say('Sign-in was cancelled.')}token=t.access_token;$('g').textContent='My library';setTimeout(()=>token='',(t.expires_in||3600)*1000);library()},error_callback:err=>{panel('crate');say(err.type==='popup_failed_to_open'?'Your browser blocked the Google window. Allow pop-ups for this site, then click Sign in again.':'Google sign-in did not finish: '+(err.message||err.type))}}).requestAccessToken()}catch(e){panel('crate');say(e.message)}};
+function library(){panel('crate');showTab('pls');drawLibrary()}
+function drawLibrary(){const box=$('pls');box.textContent=session?.lists?'':'Sign in to see your playlists.';if(!session?.lists)return;
+ const row=(name,info,load,img)=>{const b=document.createElement('button');b.className='track';b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;if(img)b.firstChild.style.setProperty('--art','url('+img+')');b.onclick=()=>playList(load);box.append(b)};
+ row('Liked music','From your likes',liked);session.lists.forEach(l=>row(l.name,l.count+' songs',fromList(l.id),l.img))}
+async function signIn(){await ensure();
+ const[ch]=await mine('channels',{part:'snippet',mine:true}),lists=await mine('playlists',{part:'snippet,contentDetails',mine:true});
+ session.user={name:ch?.snippet.title||'You',pic:ch?.snippet.thumbnails?.default?.url||''};
+ session.lists=lists.map(l=>({id:l.id,name:l.snippet.title,count:l.contentDetails.itemCount,img:l.snippet.thumbnails?.default?.url}));save();drawLibrary()}
+function signOut(){if(token)window.google?.accounts.oauth2.revoke(token,()=>{});session=null;token='';save();if(playing)setPlay(false);crate=[];$('list').textContent='';drawLibrary()}
