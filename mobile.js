@@ -13,16 +13,38 @@ function mark(view){document.body.dataset.view=view;
  nav.querySelectorAll('button').forEach((b,i)=>{const on=b.dataset.view===view;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(on)nav.firstChild.style.transform=`translateX(${i*100}%)`})}
 function show(view){const list=view==='list'||view==='favs';
  if(list)document.querySelector(`[data-tab=${view}]`).click();
- panel(list?'crate':null);mark(view)}
+ const ids=tabs.map(t=>t[0]),from=ids.indexOf(document.body.dataset.view),dir=ids.indexOf(view)>from?1:-1;
+ panel(list?'crate':null);mark(view);
+ if(view!=='player'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)(list?crate:side).animate([{transform:`translateX(${dir*100}%)`},{transform:'none'}],{duration:260,easing:'ease-out'})}
 nav.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.view)};
 /* follow the app when it opens or closes the song panel itself, or when the panel's own tabs are used */
 const sync=()=>{if(crate.classList.contains('on'))mark(document.querySelector('[data-tab=favs]').classList.contains('on')?'favs':'list');else if(document.body.dataset.view!=='more')mark('player')};
 new MutationObserver(sync).observe(crate,{attributes:true,attributeFilter:['class']});
 crate.querySelector('.tabs').addEventListener('click',sync);
-/* share button stays in the header; privacy link moves into More */
-document.querySelectorAll('header button').forEach(b=>{if(b.textContent==='Share')b.classList.add('m-share')});
-const link=document.createElement('a');link.className='m-only';link.href='privacy.html';link.textContent='Privacy policy';side.append(link);
-function place(){if(mq.matches){crate.prepend(search,go);document.body.classList.remove('zen')}else dock.prepend(search,go);
+/* More: speed, volume, share and privacy */
+const seg=document.querySelector('.seg'),add=(tag,props)=>{const e=Object.assign(document.createElement(tag),props);side.append(e);return e};
+const vol=add('input',{type:'range',className:'m-only',min:0,max:1,step:.01,value:$('vol').value,ariaLabel:'Volume'});
+vol.oninput=()=>{$('vol').value=vol.value;$('vol').dispatchEvent(new Event('input'))};
+const share=[...document.querySelectorAll('header button')].find(b=>b.textContent==='Share');
+if(share)add('button',{className:'m-only chip',textContent:'Share this song',onclick:()=>share.click()});
+add('a',{className:'m-only',href:'privacy.html',textContent:'Privacy policy'});
+/* mini player under the sheets */
+const mini=document.createElement('div');mini.className='m-mini';mini.innerHTML='<span></span><button class="main"></button>';document.body.append(mini);
+mini.lastChild.onclick=()=>$('play').click();
+setInterval(()=>{mini.firstChild.textContent=$('title').textContent;mini.lastChild.textContent=$('play').textContent},300);
+/* swipe sideways on a sheet to move between tabs */
+let x=0,y=0;const ids=tabs.map(t=>t[0]);
+[crate,side].forEach(el=>{el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+ el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(!mq.matches||e.target.matches('input')||Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;
+  const i=ids.indexOf(document.body.dataset.view)+(dx<0?1:-1);if(ids[i])show(ids[i])},{passive:true})});
+/* desktop: split the cards into a left and a right column */
+const right=document.createElement('aside');right.className='side right';document.body.append(right);
+const cards=[...side.querySelectorAll(':scope>.card')],wide=matchMedia('(min-width:1200px)');
+const toRight=c=>c.classList.contains('stats')||['Pick a mood','Recently played','Accent','Sleep timer'].includes(c.querySelector('h4')?.textContent);
+function columns(){cards.forEach(c=>(wide.matches&&toRight(c)?right:side).insertBefore(c,wide.matches&&toRight(c)?null:side.querySelector(':scope>.m-only')))}
+wide.addEventListener('change',columns);columns();
+function place(){if(mq.matches){crate.prepend(search,go);side.insertBefore(seg,vol);seg.classList.add('m-only');document.body.classList.remove('zen')}
+ else{dock.prepend(search,go);dock.insertBefore(seg,$('speed'));seg.classList.remove('m-only')}
  panel(null);mark('player')}
 mq.addEventListener('change',place);place();
 })();

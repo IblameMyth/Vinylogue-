@@ -6,7 +6,7 @@ let crate=[],cur=null,playing=false,rpm=33,busy=null;
 /* 3D scene */
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.prepend(R.domElement);
+R.domElement.id='deck';document.body.prepend(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(35,1,.1,100);
 S.add(new THREE.HemisphereLight(0xffffff,0x44403c,.85));
 const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(-4,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);S.add(sun);
@@ -84,8 +84,8 @@ let shown=0;function detail(dt){if(playing)strobe.rotation.y-=dt*rpm/60*6.283;fa
 /* Camera: drag to orbit, drag the record to scratch */
 let yaw=0,pitch=.72,topView=false,lidOpen=false,drag=null;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-function onRecord(e){ndc.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(ndc,C);return record.visible&&ray.intersectObject(record,true).length}
-const angle=e=>{const v=record.position.clone().project(C);return Math.atan2(e.clientY-(1-v.y)*innerHeight/2,e.clientX-(v.x+1)*innerWidth/2)};
+function onRecord(e){const r=R.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ndc,C);return record.visible&&ray.intersectObject(record,true).length}
+const angle=e=>{const v=record.position.clone().project(C);const r=R.domElement.getBoundingClientRect();return Math.atan2(e.clientY-r.top-(1-v.y)*r.height/2,e.clientX-r.left-(v.x+1)*r.width/2)};
 /* Movable parts: lid handle, tonearm, keys, record */
 const tab=add(box(1.6,.2,.3),metal,0,.1,6.32,lid);
 let lidT=1,lidAmt=1,parked=true,armDrag=0;
@@ -117,8 +117,8 @@ R.domElement.onpointerup=R.domElement.onpointercancel=e=>{const d=drag;drag=null
  if(d.type==='lid')lidT=tap?(lidT>.5?0:1):Math.round(lidT);
  else if(d.type==='arm')dropArm(tap);
  else if(d.type==='record'&&cur)tap?setPlay(!playing):P[cur.src].seek(d.sec)};
-function resize(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+function resize(){const w=R.domElement.clientWidth||innerWidth,h=R.domElement.clientHeight||innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+addEventListener('resize',resize);new ResizeObserver(resize).observe(R.domElement);resize();
 let last=0;
 (function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000||0,.05);last=t;
  if(playing&&drag?.type!=='record')record.rotation.y-=dt*rpm/60*6.283;
@@ -126,7 +126,7 @@ if(drag?.type==='arm'){arm.rotation.y=armDrag;arm.rotation.x=-.09}
  else{let a=0;if(cur&&!parked){const[p,d]=P[cur.src].pos();a=-.5-.45*(d?Math.min(1,p/d):0)}
   arm.rotation.y+=(a-arm.rotation.y)*.08;arm.rotation.x+=((playing?0:parked?0:-.07)-arm.rotation.x)*.12}
  detail(dt);lidAmt+=(lidT-lidAmt)*.15;lid.rotation.x=-1.75*lidAmt;
- const dist=Math.max(19,17/C.aspect*1.1)*(1+.4*(topView?0:lidAmt)),p=topView?1.55:pitch,y=topView?0:yaw;
+ const small=innerWidth<=760,dist=Math.max(13.5,(small?11.5:12.7)/C.aspect)*(1+(small?.12:.25)*(topView?0:lidAmt)),p=topView?1.55:pitch,y=topView?0:yaw;
  C.position.set(Math.sin(y)*Math.cos(p)*dist,Math.sin(p)*dist,Math.cos(y)*Math.cos(p)*dist);C.lookAt(0,topView?0:2.4*lidAmt,0);
  R.render(S,C)})(0);
 

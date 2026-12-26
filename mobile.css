@@ -1,12 +1,23 @@
 /* Phone layout: player on top, controls in thumb reach, tab bar at the bottom */
-.m-nav,.m-only{display:none}
+.m-nav,.m-only,.m-mini{display:none}
+/* the turntable gets its own box, so text and controls never cover it */
+#deck{position:fixed;left:0;top:64px;width:100%;height:calc(100% - 269px);min-height:180px}
+/* quieter background */
+.marquee,.beams,#glow,.dock .beam{display:none!important}
+#bg{opacity:.2}#go.shimmer{animation:none;background:#ffffff14}
+@media(min-width:1200px){
+ body:not(.zen) #deck{left:282px;width:calc(100% - 564px)}
+ .side{bottom:96px;width:250px}.side.right{left:auto;right:16px}
+ .zen .side{display:none}
+}
+@media(max-width:1199px){.side.right{display:none}}
 @media(max-width:760px){
  :root{--nav:calc(64px + env(safe-area-inset-bottom,0px));--top:calc(68px + env(safe-area-inset-top,0px))}
  header{top:calc(10px + env(safe-area-inset-top,0px));width:calc(100% - 20px);justify-content:space-between;gap:0;padding:4px}
- header b{display:block;font-size:12px;letter-spacing:.2em;padding:0 8px}
+ header b{display:block;flex:none;font-size:12px;letter-spacing:.2em;padding:0 8px}
  header button{min-height:44px;padding:8px;font-size:13px}
- header button:not(#view,#lid,#g,.m-share),#lens,#privacy,#glow{display:none}
- #g{max-width:96px;overflow:hidden;text-overflow:ellipsis}
+ header button:not(#view,#lid,#g),#lens,#privacy,#glow{display:none}
+ #g{min-width:0;max-width:110px;overflow:hidden;text-overflow:ellipsis}
  .menu{left:auto;right:10px;top:var(--top)}
  [data-tip]:hover::after{display:none}
 
@@ -38,4 +49,13 @@
  .panel kbd{display:none}
  .m-only{display:block;text-align:center;padding:10px;font-size:13px}
  #toast{top:var(--top);width:max-content;max-width:90%}
+ #deck{top:var(--top);height:calc(100% - var(--top) - var(--nav) - 190px)}
+ .dock .seg{display:none}
+ .dock{justify-content:space-around}
+ .panel,.side{bottom:calc(var(--nav) + 60px);border-radius:24px}
+ body[data-view]:not([data-view=player]) .m-mini{display:flex;align-items:center;gap:10px;position:fixed;z-index:3;left:8px;right:8px;bottom:calc(var(--nav) + 6px);height:48px;padding:2px 6px 2px 16px;border-radius:99px;background:#1c1a22}
+ .m-mini span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .m-mini button{min-width:64px;min-height:44px}
+ .side .m-only{flex:none}.side input{width:100%}
+ .side .seg.m-only{display:flex;justify-content:center}.seg.m-only button{flex:1}
 }
