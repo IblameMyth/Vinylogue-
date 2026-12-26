@@ -54,8 +54,9 @@ b(8,.1,6.6,0,-.08,.2,oak);
 cy(2.72,.24,chrome,-1,.08,0);cy(.05,.4,chrome,-1,.45,0);
 for(const x of[-4.15,4.15])for(const z of[-3.25,3.65])b(.3,.34,.3,x,.05,z,chrome);
 /* latches, handle and speed lever */
-for(const x of[-2.6,2.6])b(.45,.4,.08,x,-.45,3.74,chrome);
-rod([[-2,-.7,3.72],[-1.8,-.8,4.05],[-.2,-.8,4.05],[0,-.7,3.72]],.09,leather);
+for(const x of[-2.6,2.6])b(.45,.4,.08,x,-.45,3.64,chrome);
+rod([[-1.15,-.72,3.66],[-1,-.82,3.96],[-.6,-.85,4.02],[.6,-.85,4.02],[1,-.82,3.96],[1.15,-.72,3.66]],.11,leather);
+for(const x of[-1.15,1.15]){b(.42,.34,.06,x,-.7,3.63,chrome);cy(.13,.16,chrome,x,-.72,3.69).rotation.x=Math.PI/2}
 
 /* open lid on its hinge, with stay arm and a name plate */
 const lid=new T.Group();lid.position.set(0,.18,-3.35);lid.rotation.x=-.5;P.add(lid);lid.scale.set(1.2,.82,1);
@@ -192,6 +193,7 @@ const drop=e=>{if(!drag)return;e.stopPropagation();const{at,from,moved}=drag;dra
  const want=!moved?1-shut:at-from>.15?1:at-from<-.15?0:shut;if(want!==shut)$('lid').click()};
 addEventListener('pointerup',drop,true);addEventListener('pointercancel',drop,true);
 (function hinge(){requestAnimationFrame(hinge);if(drag&&drag.moved)swing=drag.at;else{swing+=(shut-swing)*.12;if(Math.abs(shut-swing)<.002)swing=shut}
+ window.lidAt=swing;
  for(const[g,stays,a,b]of lids){const[r,y,l,d]=a.map((v,i)=>v+(b[i]-v)*swing);g.rotation.x=r;g.position.y=y;g.scale.y=l;g.scale.z=d;stays.forEach(s=>s.visible=swing<.05)}})();
 /* one material story per era; the modern deck is left exactly as it was */
 {
@@ -218,9 +220,10 @@ skin(front.material,{metalness:.55,roughness:.36,map:brushed(1024,688,g=>{g.fill
  ['88','92','96','100','104','108'].forEach((t,i)=>{g.fillText(t,160+i*110,180);for(let n=0;n<5;n++)g.fillRect(130+i*110+n*16,110,3,n?22:40)});g.fillStyle='#ff5a36';g.fillRect(480,70,6,140);
  g.fillStyle='#141416';g.font='600 26px sans-serif';g.fillText('SPEED',190,262);g.fillText('MUTE',834,262);g.fillText('VOLUME',512,262);g.font='italic 700 34px serif';g.fillText('Vinylogue',512,647)})});
 /* 80s: honey teak case with an aluminium motor board and a leather handle */
-const teak=veneer('#845430','#3c200c','#ab7a4c'),wrap=std({color:0xffffff,map:teak,bumpMap:teak,bumpScale:.008,roughness:.34,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:.7});
+const teak=veneer('#8a4c22','#2a1004','#bd7c40'),wrap=std({color:0xffffff,map:teak,bumpMap:teak,bumpScale:.014,roughness:.3,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:.7});
 const tan=std({color:0x4a2614,roughness:.55,clearcoat:.3});
 const alu=std({color:0xffffff,map:brushed(512,512),metalness:.8,roughness:.38});
+teak.encoding=alu.map.encoding=R.outputEncoding;
 const old=new Set(hide);P.traverse(o=>{if(!o.isMesh)return;if(o.material===deck)o.material=alu;else if(old.has(o.material))o.material=o.geometry.type==='TubeGeometry'?tan:wrap;
  else if(o.geometry.parameters?.width===.11&&o.geometry.parameters.depth===.012)o.visible=false});
 for(const m of[oak,walnut])m.isTexture||Object.assign(m,{bumpMap:m.map,bumpScale:.008,needsUpdate:true});
@@ -236,6 +239,7 @@ const symbol=(act,ink)=>tex(256,256,g=>{g.fillStyle=g.strokeStyle=ink;g.lineWidt
  else{g.font='700 116px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(act,128,132)}});
 const mark=(mesh,act,ink)=>{mesh.material=std({map:symbol(act,ink),transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-2})};
 const ivory=std({color:0xe9dfc4,roughness:.22,clearcoat:1,clearcoatRoughness:.08}),ox=std({color:0x6e1612,roughness:.22,clearcoat:1,clearcoatRoughness:.08}),satin=std({color:0xd2d4d6,metalness:1,roughness:.3});
+if(R.outputEncoding===T.sRGBEncoding)for(const m of[ivory,ox,tan])m.color.convertSRGBToLinear();
 for(const k of[...sets.retro,...sets.case,...hifiKeys]){const inCase=!hifiKeys.includes(k),act=k.userData.act,face=k.children.find(c=>c.geometry.type!=='BoxGeometry');
  if(k.geometry.type==='CylinderGeometry'){const r=k.geometry.parameters.radiusBottom;k.geometry=cap(r);k.material=inCase?(act==='play'?ox:ivory):satin;k.children.forEach(c=>{if(c!==face)c.visible=false});
   const ring=add(new T.TorusGeometry(r+.025,.028,12,64),satin,0,-.1,0,k);ring.rotation.x=Math.PI/2}
