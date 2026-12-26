@@ -260,16 +260,10 @@ for(const root of[G,P,H])root.traverse(o=>{const m=o.material;if(m&&m.isMeshStan
 {
 const srgb=R.outputEncoding===T.sRGBEncoding,lin=h=>{const c=new T.Color(h);return srgb?c.convertSRGBToLinear():c};
 const mat=(h,o)=>{const m=std({envMap:env,...o});m.color.copy(lin(h));return m};
-/* 60s keeps mahogany and brass. 80s: silver and black with racing stripes */
-const top=tex(1024,1024,g=>{g.fillStyle='#141416';g.fillRect(0,0,1024,1024);g.fillStyle='rgba(255,255,255,.05)';for(let y=0;y<1024;y+=9)g.fillRect(0,y,1024,2);
- ['#e33b2f','#f2801e','#f5c518'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,872+i*30,1024,17)})});
-top.encoding=R.outputEncoding;
-Object.assign(alu,{map:top,bumpMap:null,metalness:.3,roughness:.42,clearcoat:.3,needsUpdate:true});
-const paint=(m,h,o)=>{Object.assign(m,{map:null,bumpMap:null,roughnessMap:null,...o,needsUpdate:true});m.color.copy(lin(h))};
-P.traverse(o=>{const m=o.material;if(m&&m.metalness===1){m.color.copy(lin(0xdfe3e8));m.roughness=.22;m.needsUpdate=true}});
-paint(wrap,0xaeb4bb,{metalness:.85,roughness:.34,clearcoat:.2});
-paint(tan,0x111113,{roughness:.5});
-paint(ivory,0xd8dce0,{metalness:.3,roughness:.3});
+/* 80s: walnut case with a honey teak top */
+const wal=walnut.clone();wal.encoding=R.outputEncoding;wal.needsUpdate=true;
+Object.assign(wrap,{map:wal,bumpMap:wal,needsUpdate:true});
+Object.assign(alu,{map:teak,bumpMap:teak,bumpScale:.01,metalness:0,roughness:.3,clearcoat:1,clearcoatRoughness:.1,needsUpdate:true});
 /* one tone arm per period; pivot and needle stay where the old arm had them */
 const V=a=>new T.Vector3(...a);
 for(const id of['retro','case','hifi']){

@@ -36,9 +36,14 @@ const BUTTON={
  mute:k=>{hit(BODY,.55,0,.15,k*.7)},
  shuffle:k=>{for(let i=0;i<4;i++)hit(PLASTIC,.2,i*.04,.7,k*(.9+Math.random()*.5))},
  repeat:k=>{hit(METAL,.25,0,.3,k*.9);hit(METAL,.25,.11,.3,k*.9)}};
+/* real recordings (CC0) for play, pause, 33 and 45; the 60s deck keeps its own sounds */
+const REC={},raw={};for(const n of['play','pause','33','45'])raw[n]=fetch('sfx/'+n+'.wav').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let decoding=false;const load=()=>{if(decoding)return;decoding=true;for(const n in raw)raw[n].then(b=>b&&ctx().decodeAudioData(b,a=>REC[n]=a))};
+addEventListener('pointerdown',load,true);
+const rec=n=>{const c=ctx(),s=c.createBufferSource();s.buffer=REC[n];s.connect(out);s.start()};
 const last={};
 const press=a=>{a=String(a);const t=performance.now();if(t-(last[a]||0)<180)return;last[a]=t;const m=era();log.push(m+' '+a);
- BUTTON[a==='play'&&/pause/i.test(document.getElementById('play').textContent)?'pause':a]?.(ERA[m])};
+ const n=a==='play'&&/pause/i.test(document.getElementById('play').textContent)?'pause':a;load();if(m!=='retro'&&REC[n])rec(n);else BUTTON[n]?.(ERA[m])};
 let step=null,tick=0;
 const volume=v=>{const s=Math.round(v*20);if(step===null||s===step){step=s;return}step=s;const t=performance.now();if(t-tick<45)return;tick=t;
  const m=era(),p=.7+v*.7;log.push(m+' volume');
