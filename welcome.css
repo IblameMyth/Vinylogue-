@@ -12,3 +12,13 @@
 .welcome .prog{background:#ffffff33}.welcome .prog u{background:linear-gradient(90deg,var(--sun),var(--hot))}
 @media(max-width:760px){.welcome .bb>.b-hero{min-height:0}}
 @media(prefers-reduced-motion:reduce){.welcome .bigdisc{animation:none!important}}
+/* brighter: live deck and the player's magenta, teal and violet cards */
+.welcome .bb>.b-hero{padding-right:52%!important}
+.welcome .bb>.b-hero::after{display:none!important}
+.welcome .bb>.b-hero>.hero{right:1%!important;width:52%!important;filter:drop-shadow(0 24px 30px #000a)!important}
+.welcome .livedeck{width:100%;height:auto;display:block}
+.welcome .bb>.b-hero{background:radial-gradient(60% 75% at 76% 50%,#62dcff55,#0000),linear-gradient(120deg,#c3187acc,#6d28d9cc 55%,#0b5f8fcc)!important}
+.welcome .bb .t-find,.welcome .kit .hero-k{background:linear-gradient(145deg,#c3187a99,#7a166480)!important}
+.welcome .bb .flow,.welcome .kit .card:not(.hero-k){background:linear-gradient(145deg,#0877a899,#1d2a7a80)!important}
+.welcome .bb .tile:hover,.welcome .kit .card:hover{border-color:#62dcff!important;box-shadow:var(--edge),0 0 28px #ff4fa366!important}
+@media(max-width:760px){.welcome .bb>.b-hero{padding:22px!important}.welcome .bb>.b-hero>.hero{position:static!important;width:100%!important;translate:none!important;order:-1}}

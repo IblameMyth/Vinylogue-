@@ -583,6 +583,14 @@ q('[data-copy]',d).onclick=e=>navigator.clipboard?.writeText('https://www.youtub
 const open=()=>{at=0;draw();d.showModal()};
 const how=(cls,to)=>{const b=el('button',cls,'How to use');b.type='button';b.onclick=open;to.append(b)};
 how('how',q('.cta'));how('chip',document.querySelector('.pl-head'));
+/* first visit: welcome, then sign in (or skip), then How to use, then the player */
+new MutationObserver((_,o)=>{if(!w.classList.contains('gone'))return;
+ let done;try{done=localStorage.getItem('onboarded')}catch{}
+ o.disconnect();if(done)return;
+ open();const nx=d.querySelector('[data-next]'),label=()=>{if(nx.textContent==='Done')nx.textContent='Start listening'};
+ const lo=new MutationObserver(label);lo.observe(nx,{childList:true});
+ d.addEventListener('close',()=>{lo.disconnect();try{localStorage.setItem('onboarded',1)}catch{}},{once:true})
+}).observe(w,{attributes:true,attributeFilter:['class']});
 
 /* announcement pill, orbiting notes, scroll progress, back to top */
 const pill=el('button','pill','Bring your YouTube playlists. See how');pill.onclick=open;before(pill,'.hero');

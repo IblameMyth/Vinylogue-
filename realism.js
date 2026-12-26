@@ -134,3 +134,15 @@ for(const x of[-3.6,3.6])for(const z of[-2.5,2.5]){put(new THREE.CylinderGeometr
 /* cueing arm rest beside the platter */
 put(new THREE.CylinderGeometry(.06,.09,.5,32),metal,2.68,.25,.55);put(new THREE.BoxGeometry(.24,.06,.12),rubber,2.68,.52,.55);
 })();
+/* dashboard banner shows the real deck: a live copy of the player's render */
+addEventListener('load',()=>{
+const w=document.querySelector('.welcome'),hero=w?.querySelector('.b-hero>.hero');if(!hero)return;
+const c=document.createElement('canvas');c.className='livedeck';c.width=960;c.height=720;c.setAttribute('role','img');c.setAttribute('aria-label','Vinylogue turntable');hero.replaceChildren(c);
+const g=c.getContext('2d'),v=new THREE.Vector3(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function copy(){requestAnimationFrame(copy);if(w.hidden)return;
+ if(!calm)record.rotation.y-=.012;
+ R.render(S,C);
+ let x0=1,x1=-1,y0=1,y1=-1;for(const x of[-4.4,4.4])for(const y of[-1,1.45])for(const z of[-3.2,3.2]){v.set(x,y,z).project(C);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}
+ const W=R.domElement.width,H=R.domElement.height,sx=(x0+1)/2*W,sy=(1-y1)/2*H,sw=(x1-x0)/2*W,sh=(y1-y0)/2*H,k=Math.min(c.width/sw,c.height/sh);
+ g.clearRect(0,0,c.width,c.height);g.drawImage(R.domElement,sx,sy,sw,sh,(c.width-sw*k)/2,(c.height-sh*k)/2,sw*k,sh*k)})();
+});
