@@ -73,7 +73,7 @@ knob(2.05,-.75,.22);print('ANTI SKATE',2.1,-.35,1);
 knob(-3.7,1.75,.27,mat(0xc0392b,.3,.5));print('POWER',-3.6,2.12,.8);
 add(cyl(.11,.1),gold,-3.75,.05,1.05);add(cyl(.05,.06),glowMat(0xfff1c4),-3.75,.12,1.05);
 add(box(.2,.05,.42),gold,.02,.06,0,head);
-print('VR-1  DIRECT DRIVE',2.3,1.95,1.6);
+print('VR-1',2.2,1.95,1);
 const lcd=document.createElement('canvas');lcd.width=256;lcd.height=128;const lcdTex=new THREE.CanvasTexture(lcd);
 add(box(1.08,.06,.6),black,2.4,.03,1.3);const scr=add(new THREE.PlaneGeometry(.98,.5),new THREE.MeshBasicMaterial({map:lcdTex}),2.4,.065,1.3);scr.rotation.x=-Math.PI/2;
 add(box(.09,.03,2),black,3.98,.02,1.45);const fader=add(box(.3,.18,.16),gold,3.98,.12,1);print('VOL',3.95,2.72,.6);
@@ -220,4 +220,4 @@ async function library(){open('crate');showTab('pls');const box=$('pls');box.tex
   lists.forEach(l=>{const b=row(l.snippet.title,l.contentDetails.itemCount+' songs',fromList(l.id)),img=l.snippet.thumbnails?.default?.url;if(img)b.firstChild.style.setProperty('--art','url('+img+')')});
  }catch(e){box.textContent=e.message}}
 $('g').onclick=async()=>{if(token)return library();try{if(!window.google?.accounts)await loadScript('https://accounts.google.com/gsi/client');
- google.accounts.oauth2.initTokenClient({client_id:window.CONFIG.googleClientId,scope:'https://www.googleapis.com/auth/youtube.readonly',callback:t=>{if(!t.access_token){open('crate');return say('Sign-in was cancelled.')}token=t.access_token;$('g').textContent='My library';setTimeout(()=>token='',(t.expires_in||3600)*1000);library()}}).requestAccessToken()}catch(e){open('crate');say(e.message)}};
+ google.accounts.oauth2.initTokenClient({client_id:window.CONFIG?.googleClientId||'10429581879-j7k021v1g7vo628dt4qk82imqrks644j.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/youtube.readonly',callback:t=>{if(!t.access_token){open('crate');return say('Sign-in was cancelled.')}token=t.access_token;$('g').textContent='My library';setTimeout(()=>token='',(t.expires_in||3600)*1000);library()}}).requestAccessToken()}catch(e){open('crate');say(e.message)}};

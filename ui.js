@@ -34,8 +34,5 @@ setInterval(()=>{const[p,d]=cur?P[cur.src].pos():[0,0];$('t0').textContent=clock
  crate.forEach(t=>{t.el.classList.toggle('now',t===cur);t.el.classList.toggle('live',t===cur&&playing);if(t.src==='youtube')t.el.firstChild.style.setProperty('--art',`url(https://i.ytimg.com/vi/${t.id}/default.jpg)`)})},250);
 /* closed lid makes the sound quieter */
 setInterval(()=>{if(cur)P[cur.src].vol(Math.max(0,Math.min(1,$('vol').value*(.3+.7*lidAmt))))},80);
-/* sign in */
-const signIn=$('g').onclick;window.CONFIG.googleClientId||=store.get('gid')||'';
-$('g').onclick=()=>{if(window.CONFIG.googleClientId)return signIn();$('origin').textContent=location.origin;loadScript('https://accounts.google.com/gsi/client').catch(()=>toast('Could not reach Google'));$('signin').showModal()};
-$('gsave').onclick=()=>{const v=$('gid').value.trim();if(!v.endsWith('.apps.googleusercontent.com'))return toast('That is not a Client ID');window.CONFIG.googleClientId=v;store.set('gid',v);$('signin').close();signIn()};
-$('gclose').onclick=()=>$('signin').close();
+/* load Google sign-in early so the account window is not blocked */
+loadScript('https://accounts.google.com/gsi/client').catch(()=>{});
