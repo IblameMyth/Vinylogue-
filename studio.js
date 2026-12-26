@@ -29,7 +29,7 @@ html('s6 mq','',`<div><span>${'Kishore Kumar ♫ Lata Mangeshkar ♫ A.R. Rahman
 html('s3','How it works','<ol><li>Search a song</li><li>Drop the needle</li><li>Save what you love</li></ol>')+
 html('s3','Questions','<details><summary>Can I play my own files?</summary>Yes, use “Add from this device”.</details><details><summary>Where are saved songs?</summary>Open the Saved tab.</details>')+
 html('s6 foot','','<small>Vinyl Room</small><button class="chip ripple-k" data-a="start">Start listening</button>'));
-q('.welcome .bb').append(...dash.children);
+q('.welcome .bb').after(dash);
 
 /* player */
 const pop=mk('pop glass');document.body.append(pop);
