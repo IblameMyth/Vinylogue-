@@ -19,18 +19,26 @@ const lidSound=m=>{log.push('lid '+m);
 /* one distinct mechanical sound per button; each era only shifts the pitch a little */
 const PITCH={play:1,next:1,prev:1,mute:1,33:1,45:1,shuffle:1,repeat:1};
 const ERA={retro:.85,case:1,hifi:1.15,modern:1.3};
+/* a struck part: a few short, fixed resonances plus contact noise. No pitch sweeps */
+const hit=(modes,gain,delay=0,grit=.5,k=1)=>{const c=ctx(),sr=c.sampleRate,n=Math.floor(sr*.14),buf=c.createBuffer(1,n,sr),d=buf.getChannelData(0);
+ const ph=modes.map(()=>Math.random()*6.283);let lp=0;
+ for(let i=0;i<n;i++){const t=i/sr;lp+=.55*(Math.random()*2-1-lp);let v=lp*grit*Math.exp(-t/.0025);
+  modes.forEach(([f,tau,a],j)=>v+=a*Math.sin(6.283*f*k*(1+.01*j)*t+ph[j])*Math.exp(-t/tau));d[i]=v*Math.min(1,t/.0004)}
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;g.gain.value=gain;s.connect(g).connect(out);s.start(c.currentTime+delay)};
+const BODY=[[145,.022,.8],[410,.012,.45],[1250,.005,.25]],PLASTIC=[[620,.008,.5],[1850,.004,.4],[3400,.002,.25]],METAL=[[1150,.006,.35],[2900,.004,.3],[5100,.003,.18]];
 const BUTTON={
- play:k=>{tone(170*k,.09,.45,'sine',0,85*k);hiss(1100*k,.9,.025,.3);hiss(2200*k,1.5,.012,.2,.075)},        /* clunk, then latch */
- next:k=>{[0,.055,.11].forEach((d,i)=>hiss((1500+i*500)*k,3,.012,.4,d))},                                  /* rising ratchet */
- prev:k=>{[0,.055,.11].forEach((d,i)=>hiss((2500-i*500)*k,3,.012,.4,d))},                                  /* falling ratchet */
- mute:k=>{tone(230*k,.2,.35,'sine',0,55*k);hiss(300*k,.8,.12,.25)},                                        /* damped thump */
- 33:k=>{hiss(800*k,2,.02,.45);tone(330*k,.3,.2,'sine',.03,220*k)},                                         /* lever, slowing down */
- 45:k=>{hiss(1900*k,2,.015,.4);tone(330*k,.24,.2,'sine',.03,540*k)},                                       /* lever, speeding up */
- shuffle:k=>{for(let i=0;i<6;i++)hiss((900+Math.random()*2200)*k,2,.014,.28,i*.035)},                      /* shuffling cards */
- repeat:k=>{tone(520*k,.12,.2);tone(520*k,.14,.16,'sine',.13)}};                                           /* two equal notes */
+ play:k=>{hit(PLASTIC,.35,0,.6,k);hit(BODY,.6,.028,.35,k);hit(METAL,.14,.075,.2,k)},        /* key down, stop, latch */
+ pause:k=>{hit(METAL,.22,0,.4,k);hit(PLASTIC,.4,.045,.5,k*.8)},                             /* latch lets go, key returns */
+ 33:k=>{hit(METAL,.35,0,.6,k*.75);hit(BODY,.3,.008,.2,k*1.1)},                              /* selector into the low notch */
+ 45:k=>{hit(METAL,.26,0,.6,k*1.15);hit(METAL,.34,.06,.5,k*1.3)},                            /* two notches up */
+ next:k=>{hit(PLASTIC,.4,0,.6,k*1.1);hit(PLASTIC,.3,.065,.4,k*1.35)},
+ prev:k=>{hit(PLASTIC,.4,0,.6,k*.9);hit(PLASTIC,.3,.065,.4,k*.72)},
+ mute:k=>{hit(BODY,.55,0,.15,k*.7)},
+ shuffle:k=>{for(let i=0;i<4;i++)hit(PLASTIC,.2,i*.04,.7,k*(.9+Math.random()*.5))},
+ repeat:k=>{hit(METAL,.25,0,.3,k*.9);hit(METAL,.25,.11,.3,k*.9)}};
 const last={};
 const press=a=>{a=String(a);const t=performance.now();if(t-(last[a]||0)<180)return;last[a]=t;const m=era();log.push(m+' '+a);
- BUTTON[a]?.(ERA[m])};
+ BUTTON[a==='play'&&/pause/i.test(document.getElementById('play').textContent)?'pause':a]?.(ERA[m])};
 let step=null,tick=0;
 const volume=v=>{const s=Math.round(v*20);if(step===null||s===step){step=s;return}step=s;const t=performance.now();if(t-tick<45)return;tick=t;
  const m=era(),p=.7+v*.7;log.push(m+' volume');

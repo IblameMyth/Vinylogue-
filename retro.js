@@ -270,25 +270,32 @@ P.traverse(o=>{const m=o.material;if(m&&m.metalness===1){m.color.copy(lin(0xdfe3
 paint(wrap,0xaeb4bb,{metalness:.85,roughness:.34,clearcoat:.2});
 paint(tan,0x111113,{roughness:.5});
 paint(ivory,0xd8dce0,{metalness:.3,roughness:.3});
-/* 2000s: gloss white cabinet with blue light */
-H.traverse(o=>{const m=o.material;if(o.isMesh&&m.map&&m.map===walnut)paint(m,0xf2f4f7,{metalness:0,roughness:.12,clearcoat:1,clearcoatRoughness:.04})});
-const glow=new T.MeshBasicMaterial({color:lin(0x2aa8ff),toneMapped:false});
-for(const y of[-.1,-3.0])add(new T.BoxGeometry(7.9,.05,.04),glow,0,y,3.14,H);
-for(const x of[-4.21,4.21])add(new T.BoxGeometry(.03,.05,5.8),glow,x,-.1,0,H);
-/* sound box face: spun metal ring around a ribbed mica diaphragm */
-const disc=(rim,mid)=>{const t=tex(512,512,g=>{const c=256,ring=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,r,0,7);g.fill()};ring(256,'#0b0908');ring(214,rim);ring(188,'#15100d');ring(166,mid);
- g.lineWidth=3;for(let i=0;i<48;i++){const a=i/48*6.283;g.strokeStyle=i%2?'rgba(255,240,210,.28)':'rgba(0,0,0,.4)';g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*164,c+Math.sin(a)*164);g.stroke()}
- for(const q of[130,92])  {g.strokeStyle='rgba(255,235,200,.4)';g.beginPath();g.arc(c,c,q,0,7);g.stroke()}ring(46,rim);ring(20,'#0b0908')});t.encoding=R.outputEncoding;return t};
-for(const[id,metalHex,rim,mid]of[['retro',0xc99a45,'#d8b46a','#5a2a14'],['case',0xdfe3e8,'#c9ccd0','#8f1f18'],['hifi',0xd5d8dc,'#c9ccd0','#23262b']]){
+/* one tone arm per period; pivot and needle stay where the old arm had them */
+const V=a=>new T.Vector3(...a);
+for(const id of['retro','case','hifi']){
  const A=arms[id];A.clear();
- const metal=mat(metalHex,{metalness:1,roughness:.2,envMapIntensity:1.5}),lacquer=mat(0x100c0a,{roughness:.18,clearcoat:1,clearcoatRoughness:.05});
- const curve=new T.CatmullRomCurve3([[0,-.4,0],[0,.15,0],[.1,.4,.7],[.2,.4,1.9],[0,.25,2.9],[-.16,.1,3.4]].map(p=>new T.Vector3(...p)));
- add(new T.TubeGeometry(curve,96,.12,24),metal,0,0,0,A);
- for(const t of[.14,.5,.86]){const c=add(new T.TorusGeometry(.125,.035,12,32),t===.5?lacquer:metal,0,0,0,A);c.position.copy(curve.getPointAt(t));c.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),curve.getTangentAt(t))}
- add(new T.CylinderGeometry(.42,.42,.24,48),lacquer,-.16,.02,3.45,A).rotation.x=Math.PI/2;
- add(new T.TorusGeometry(.4,.05,16,64),metal,-.16,.02,3.57,A);
- add(new T.CircleGeometry(.37,64),mat(0xffffff,{map:disc(rim,mid),roughness:.25,metalness:.35,clearcoat:1}),-.16,.02,3.575,A);
- add(new T.CylinderGeometry(.015,.03,.4,8),metal,-.16,-.45,3.45,A);
+ const chrome=mat(0xdfe3e8,{metalness:1,roughness:.16,envMapIntensity:1.5}),black=mat(0x0e0e10,{roughness:.3,clearcoat:1}),
+  cream=mat(0xe8dcb8,{roughness:.25,clearcoat:1}),gold=mat(0xc99a45,{metalness:1,roughness:.25}),red=mat(0xc4201a,{roughness:.3});
+ const tube=(p,r,m)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(V),false,'catmullrom',.3),96,r,20),m,0,0,0,A);
+ const cyl=(a,b,h,m,x,y,z,flat=true)=>{const o=add(new T.CylinderGeometry(a,b,h,40),m,x,y,z,A);if(flat)o.rotation.x=Math.PI/2;return o};
+ const bx=(w,h,d,m,x,y,z,ry=0)=>{const o=add(new T.BoxGeometry(w,h,d),m,x,y,z,A);o.rotation.y=ry;return o};
+ cyl(.2,.24,.5,id==='retro'?cream:chrome,0,-.2,0,false);
+ if(id==='retro'){ /* 1960s: tapered cream arm with a chunky ceramic head */
+  tube([[0,0,0],[.04,.18,.8],[.02,.16,1.9],[-.08,.05,2.9]],.14,cream);
+  cyl(.24,.24,.3,cream,0,.02,-.1,false);
+  bx(.46,.3,.82,cream,-.14,-.04,3.3,-.1);bx(.48,.05,.5,gold,-.14,.13,3.3,-.1);bx(.2,.16,.3,black,-.16,-.26,3.45);
+ }else if(id==='case'){ /* 1980s: straight slim arm, black weight and angled cartridge */
+  tube([[0,.12,-.75],[0,.14,0],[0,.14,1.6],[0,.08,2.95]],.065,chrome);
+  cyl(.25,.25,.42,black,0,.13,-.7);cyl(.13,.13,.2,black,0,.13,0);
+  bx(.34,.08,.62,black,-.08,.06,3.2,-.3);bx(.24,.2,.34,black,-.16,-.12,3.4);bx(.25,.05,.12,red,-.16,-.14,3.56);
+ }else{ /* 2000s: S-shaped chrome DJ arm with headshell */
+  tube([[0,.14,-.8],[0,.16,0],[.3,.18,.8],[.22,.18,1.7],[-.14,.14,2.45],[-.16,.08,2.95]],.085,chrome);
+  cyl(.3,.3,.34,chrome,0,.15,-.78);cyl(.305,.305,.1,black,0,.15,-.54);
+  const ring=add(new T.TorusGeometry(.3,.04,12,48),chrome,0,.08,0,A);ring.rotation.x=Math.PI/2;
+  cyl(.12,.12,.2,black,-.16,.08,3.02);bx(.38,.07,.55,black,-.16,.06,3.38);bx(.3,.18,.34,chrome,-.16,-.09,3.44);
+  tube([[.02,.08,3.5],[.22,.13,3.55],[.3,.22,3.56]],.025,chrome);
+ }
+ cyl(.012,.028,.34,chrome,-.16,-.36,3.45,false);
 }
 }
 }
@@ -333,6 +340,8 @@ const refit=()=>{view=null};
 ui.onclick=e=>{const b=e.target.closest('button');if(b)use(b.dataset.m)};
 let saved='modern';try{saved=localStorage.getItem('model')||saved}catch{}use(saved);window.RM={G,P,H,sets,vols};
 /* something outside this file recolours these decks on 33/45: hold their finished look */
-const held=[];for(const root of[P,H])root.traverse(o=>{if(o.isMesh&&o.material.color)held.push([o,o.material,o.material.color.clone(),o.material.emissive?.clone()])});
-(function hold(){requestAnimationFrame(hold);for(const[o,m,c,e]of held){o.material=m;m.color.copy(c);if(e)m.emissive.copy(e)}})();
+const held=[];for(const root of[G,P,H])root.traverse(o=>{if(o.isMesh&&o.material.color)held.push([o,o.material,o.material.color.clone(),o.material.emissive?.clone()])});
+const keep=()=>{for(const[o,m,c,e]of held){o.material=m;m.color.copy(c);if(e)m.emissive.copy(e)}};
+/* re-applied right before every frame is drawn, so nothing can get in after it */
+const draw=R.render.bind(R);R.render=(scene,cam)=>{keep();draw(scene,cam)};
 })();
