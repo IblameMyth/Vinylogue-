@@ -12,14 +12,16 @@ nav.innerHTML='<i aria-hidden="true"></i>'+tabs.map(([id,t,p])=>`<button data-vi
 document.body.append(nav);
 function mark(view){document.body.dataset.view=view;
  nav.querySelectorAll('button').forEach((b,i)=>{const on=b.dataset.view===view;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(on)nav.firstChild.style.transform=`translateX(${i*100}%)`})}
-function show(view){const list=['list','pls','favs'].includes(view);
- if(list)showTab(view);if(view==='pls')drawLibrary();
+function show(view){if(view==='pls'){openPlaylists();return}
+ closePlaylists();
+ const list=['list','favs'].includes(view);
+ if(list)showTab(view);
  const ids=tabs.map(t=>t[0]),from=ids.indexOf(document.body.dataset.view),dir=ids.indexOf(view)>from?1:-1;
  panel(list?'crate':null);mark(view);
  if(view!=='player'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)(list?crate:side).animate([{transform:`translateX(${dir*100}%)`},{transform:'none'}],{duration:260,easing:'ease-out'})}
 nav.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.view)};
 /* follow the app when it opens or closes the song panel itself, or when the panel's own tabs are used */
-const sync=()=>{if(crate.classList.contains('on'))mark(document.querySelector('[data-tab].on').dataset.tab);else if(document.body.dataset.view!=='more')mark('player')};
+const sync=()=>{if(!plPage.hidden)return;if(crate.classList.contains('on'))mark(document.querySelector('[data-tab].on').dataset.tab);else if(document.body.dataset.view!=='more')mark('player')};
 new MutationObserver(sync).observe(crate,{attributes:true,attributeFilter:['class']});
 crate.querySelector('.tabs').addEventListener('click',sync);
 /* More: speed, volume, share and privacy */
@@ -41,7 +43,7 @@ let x=0,y=0;const ids=tabs.map(t=>t[0]);
 /* desktop: split the cards into a left and a right column */
 const right=document.createElement('aside');right.className='side right';document.body.append(right);
 const cards=[...side.querySelectorAll(':scope>.card')],wide=matchMedia('(min-width:1200px)');
-const toRight=c=>c.classList.contains('stats')||['Pick a mood','Recently played'].includes(c.querySelector('h4')?.textContent);
+const toRight=c=>c.classList.contains('stats')||['Your playlists'].includes(c.querySelector('h4')?.textContent);
 function columns(){cards.forEach(c=>(wide.matches&&toRight(c)?right:side).insertBefore(c,wide.matches&&toRight(c)?null:side.querySelector(':scope>.m-only')))}
 wide.addEventListener('change',columns);columns();
 function place(){if(mq.matches){crate.prepend(search,go);side.insertBefore(seg,vol);seg.classList.add('m-only');document.body.classList.remove('zen')}
@@ -63,8 +65,11 @@ w.addEventListener('scroll',spy,{passive:true});spy();
 })();
 /* desktop: Playlists button next to Songs */
 (()=>{const songs=document.querySelector('.dock [data-p]'),b=document.createElement('button');b.className='pl-btn';b.textContent='Playlists';songs.after(b);
-b.onclick=()=>{if($('crate').classList.contains('on')&&!$('pls').hidden)return panel(null);library()};
+b.onclick=()=>{library()};
 songs.addEventListener('click',()=>showTab('list'))})();
 /* hide the right-hand cards while the song or playlist panel is open (does not depend on CSS) */
 (()=>{const panelEl=$('crate'),right=document.querySelector('.side.right'),update=()=>right.hidden=panelEl.classList.contains('on');
 new MutationObserver(update).observe(panelEl,{attributes:true,attributeFilter:['class']});update()})();
+/* keep the bar in step with the playlists page */
+(()=>{const nav=document.querySelector('.m-nav'),mark=v=>{document.body.dataset.view=v;nav.querySelectorAll('button').forEach((b,i)=>{const on=b.dataset.view===v;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(on)nav.firstChild.style.transform=`translateX(${i*100}%)`})};
+addEventListener('plopen',()=>mark('pls'));addEventListener('plclose',()=>mark('player'))})();

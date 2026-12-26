@@ -212,10 +212,10 @@ async function mine(path,p){let items=[],pageToken='';do{const r=await fetch('ht
   if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(r.status===401?'Sign in again.':plain(j.error?.message||'Could not load your library.'))}
   const j=await r.json();items.push(...j.items);pageToken=j.nextPageToken||''}while(pageToken&&items.length<500);return items}
 const showTab=n=>document.querySelector('[data-tab="'+n+'"]').click();
-async function playList(load){try{await ensure()}catch(e){return say(e.message)}showTab('list');say('Loading…');try{const found=await load();$('list').textContent='';crate=[];found.forEach(f=>addTrack('youtube',...f));say(found.length?'':'No playable songs here.');if(crate.length)await put(crate[0])}catch(e){say(e.message)}}
+async function playList(load){try{await ensure()}catch(e){toast(e.message);return say(e.message)}showTab('list');say('Loading…');try{const found=await load();$('list').textContent='';crate=[];found.forEach(f=>addTrack('youtube',...f));say(found.length?'':'No playable songs here.');if(crate.length)await put(crate[0])}catch(e){say(e.message)}}
 const fromList=id=>async()=>(await mine('playlistItems',{part:'snippet',playlistId:id})).map(v=>v.snippet).filter(v=>v.videoOwnerChannelTitle).map(v=>[v.resourceId.videoId,v.title,v.videoOwnerChannelTitle.replace(/ - Topic$/,'')]);
 const liked=async()=>(await mine('videos',{part:'snippet',myRating:'like'})).filter(v=>v.snippet.categoryId==='10').map(v=>[v.id,v.snippet.title,v.snippet.channelTitle.replace(/ - Topic$/,'')]);
-function library(){panel('crate');showTab('pls');drawLibrary()}
+function library(){openPlaylists()}
 function drawLibrary(){const box=$('pls'),add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.append(e);return e};box.textContent='';
  if(!session?.lists){add('p','','Sign in to see your playlists.');add('button','chip','Sign in with Google').onclick=e=>{e.stopPropagation();$('g').click()};return}
  const row=(name,info,load,img)=>{const b=add('button','track','');b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;if(img)b.firstChild.style.setProperty('--art','url('+img+')');b.onclick=()=>playList(load)};
