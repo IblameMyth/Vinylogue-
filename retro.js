@@ -334,6 +334,11 @@ const refit=()=>{view=null};
 ui.onclick=e=>{const b=e.target.closest('button');if(b)use(b.dataset.m)};
 let saved='modern';try{saved=localStorage.getItem('model')||saved}catch{}use(saved);window.RM={G,P,H,sets,vols};
 /* something outside this file recolours these decks on 33/45: hold their finished look */
+/* canvas textures are sRGB; without saying so they render pale and flat next to the modern deck */
+if(R.outputEncoding===T.sRGBEncoding)for(const root of[G,P,H])root.traverse(o=>{const m=o.material;if(!o.isMesh||!m.map)return;
+ m.map.encoding=T.sRGBEncoding;m.map.anisotropy=R.capabilities.getMaxAnisotropy();m.map.needsUpdate=true;
+ if(m.clearcoat&&!m.metalness){m.color.set(0xffffff);m.roughness=.3;m.clearcoat=1;m.clearcoatRoughness=.12;m.envMapIntensity=.7}
+ m.needsUpdate=true});
 const held=[];for(const root of[G,P,H])root.traverse(o=>{if(o.isMesh&&o.material.color)held.push([o,o.material,o.material.color.clone(),o.material.emissive?.clone()])});
 const keep=()=>{for(const[o,m,c,e]of held){o.material=m;m.color.copy(c);if(e)m.emissive.copy(e)}};
 /* re-applied right before every frame is drawn, so nothing can get in after it */
