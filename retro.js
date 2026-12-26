@@ -142,7 +142,7 @@ lids.push([top,[-3.9,3.9].map(x=>add(new T.TubeGeometry(new T.LineCurve3(new T.V
 let mode='modern';const modernKeys=keys.slice(),sets={modern:modernKeys},arms={};
 for(const[id,root,metal,y]of[['retro',G,std({color:0xb58a43,metalness:1,roughness:.3}),0],['case',P,std({color:0xd8dadd,metalness:1,roughness:.18}),0],['hifi',H,std({color:0xd8dadd,metalness:1,roughness:.2}),0]]){
  const list=sets[id]=id==='hifi'?hifiKeys:[];
- for(const[act,x,z,r]of id==='hifi'?[]:[['play',3.55,2.15,.46],['next',3.7,-.05,.38],['mute',3.7,1.02,.38],['33',2.1,2.68,.3],['45',2.85,2.68,.3]]){
+ for(const[act,x,z,r]of id!=='case'?[]:[['play',3.55,2.15,.46],['next',3.7,-.05,.38],['mute',3.7,1.02,.38],['33',2.1,2.68,.3],['45',2.85,2.68,.3]]){
   add(new T.CylinderGeometry(r+.06,r+.1,.1,40),metal,x,y+.05,z,root);
   const k=add(new T.CylinderGeometry(r,r,.24,40),metal.clone(),x,y+.2,z,root);k.userData.act=act;list.push(k);
   add(new T.CircleGeometry(r*.86,40),face(act),0,.122,0,k).rotation.x=-Math.PI/2}
@@ -178,14 +178,50 @@ R.domElement.addEventListener('pointermove',e=>{if(!turn)return;e.stopImmediateP
 for(const n of['pointerup','pointercancel'])R.domElement.addEventListener(n,()=>turn=null);
 (function turnParts(){requestAnimationFrame(turnParts);for(const[k,axis,d]of spin)k.rotation[axis]=d*(volume.value-.5)*4.7})();
 /* the Lid button also swings the 80s and 2000s lids; the modern lid keeps its own handler */
-let shut=0,swing=0;$('lid').addEventListener('click',()=>shut=1-shut);
+let shut=0,swing=0;addEventListener('click',e=>{if(e.target.closest?.('#lid'))shut=1-shut},true);
+let down=null;const lr=new T.Raycaster(),lp=new T.Vector2();
+addEventListener('pointerdown',e=>down=e.target===R.domElement?[e.clientX,e.clientY]:null,true);
+addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
+ const r=R.domElement.getBoundingClientRect();lp.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);S.updateMatrixWorld();lr.setFromCamera(lp,C);
+ const hit=lr.intersectObjects([G,P,H].filter(g=>g.visible),true)[0];
+ for(let o=hit?.object;o;o=o.parent)if(lids.some(l=>l[0]===o)){$('lid').click();break}},true);
 (function hinge(){requestAnimationFrame(hinge);swing+=(shut-swing)*.12;if(Math.abs(shut-swing)<.002)swing=shut;
  for(const[g,stays,a,b]of lids){const[r,y,l,d]=a.map((v,i)=>v+(b[i]-v)*swing);g.rotation.x=r;g.position.y=y;g.scale.y=l;g.scale.z=d;stays.forEach(s=>s.visible=swing<.05)}})();
+/* one material story per era; the modern deck is left exactly as it was */
+{
+/* straight, quiet veneer grain */
+const veneer=(base,dark,light)=>{const t=tex(1024,1024,g=>{g.fillStyle=base;g.fillRect(0,0,1024,1024);const r=(a,b)=>a+Math.random()*(b-a);
+ const line=(y,w,c,al)=>{g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let x=0;x<=1024;x+=32){const v=y+9*Math.sin(x/1024*6.283+y/170)+3*Math.sin(x/1024*18.85+y/90);x?g.lineTo(x,v):g.moveTo(x,v)}g.stroke()};
+ for(let i=0;i<90;i++)line(r(0,1024),r(10,46),Math.random()<.5?dark:light,r(.08,.2));
+ for(let i=0;i<700;i++)line(r(0,1024),r(.6,2.4),Math.random()<.8?dark:light,r(.12,.4));
+ g.fillStyle=dark;for(let i=0;i<9000;i++){g.globalAlpha=r(.15,.5);g.fillRect(r(0,1024),r(0,1024),r(3,12),1)}});return t};
+const skin=(m,o)=>{if(o.color!==undefined)m.color.set(o.color);delete o.color;Object.assign(m,o);m.needsUpdate=true};
+/* 60s: deep French-polished mahogany */
+skin(oak,{color:0xffffff,map:veneer('#4e1b10','#180603','#8a3a1e'),roughness:.32,clearcoat:1,clearcoatRoughness:.08});
+/* 2000s: teal leatherette, chrome and a black motor board */
+const hide=[],boards=[];P.traverse(o=>{if(!o.isMesh)return;if(o.material===oak)boards.push(o);else if(o.material.bumpMap&&!o.material.map&&o.material.metalness<.5)hide.push(o.material)});
+new Set(hide).forEach(m=>skin(m,{color:0x14545a,roughness:.55,bumpScale:.02,clearcoat:.25,clearcoatRoughness:.45}));
+const deck=std({color:0x0c0c0e,roughness:.28,clearcoat:.6,clearcoatRoughness:.2});boards.forEach(o=>o.material=deck);
+/* 80s: walnut cabinet with a brushed silver front */
+const walnut=veneer('#3b2416','#140b06','#6b4730'),brushed=(w,h,ink)=>tex(w,h,g=>{g.fillStyle='#b4b6b8';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=i%2?'rgba(255,255,255,.14)':'rgba(40,44,48,.1)';g.fillRect(Math.random()*w-100,Math.random()*h,60+Math.random()*200,1)}ink&&ink(g)});
+const done=new Set();H.traverse(o=>{const m=o.material;if(!o.isMesh||!m.map||done.has(m))return;done.add(m);
+ const p=o.geometry.parameters||{};if(p.width>8&&p.depth>6)skin(m,{color:0xffffff,map:walnut,roughness:.42,clearcoat:.6,clearcoatRoughness:.2})});
+add(new T.BoxGeometry(7.9,2.86,.03),std({map:brushed(1024,372),metalness:.75,roughness:.34}),0,-1.56,3.11,H);
+const front=H.children.find(o=>o.geometry.parameters&&o.geometry.parameters.width===4.2);
+skin(front.material,{metalness:.55,roughness:.36,map:brushed(1024,688,g=>{g.fillStyle='#07100d';g.fillRect(70,50,884,170);g.textAlign='center';g.font='24px sans-serif';g.fillStyle='#7ff0c0';
+ ['88','92','96','100','104','108'].forEach((t,i)=>{g.fillText(t,160+i*110,180);for(let n=0;n<5;n++)g.fillRect(130+i*110+n*16,110,3,n?22:40)});g.fillStyle='#ff5a36';g.fillRect(480,70,6,140);
+ g.fillStyle='#141416';g.font='600 26px sans-serif';g.fillText('SPEED',190,262);g.fillText('MUTE',834,262);g.fillText('VOLUME',512,262);g.font='italic 700 34px serif';g.fillText('Vinylogue',512,647)})});
+/* reflections for the three older players only */
+const room=new T.Scene();room.background=new T.Color(0x2a2623);
+for(const[x,y,z,w,h,i]of[[0,9,2,9,6,1.3],[-9,3,3,2,8,1.5],[9,4,-1,3,7,.9],[0,2,10,10,3,.5]]){const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:2}));q.position.set(x,y,z);q.lookAt(0,0,0);room.add(q)}
+const env=new T.PMREMGenerator(R).fromScene(room,.02).texture;
+for(const root of[G,P,H])root.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial){m.envMap=env;m.needsUpdate=true}});
+}
 /* switch between the models: scale, height and floor level for each */
 const models={modern:[null,1,0,-1],retro:[G,.88,.3,-2.71],case:[P,.95,-.35,-1.42],hifi:[H,.87,1.15,-3.21]};
 let hidden=[];
 const ui=document.createElement('div');ui.className='model-pick';ui.setAttribute('role','group');ui.setAttribute('aria-label','Player model');
-ui.innerHTML='<button data-m="retro">60s</button><button data-m="hifi">80s</button><button data-m="case">2000s</button><button data-m="modern">Modern</button>';document.body.append(ui);
+ui.innerHTML='<button data-m="retro">60s</button><button data-m="case">80s</button><button data-m="hifi">2000s</button><button data-m="modern">Modern</button>';document.body.append(ui);
 const css=document.createElement('style');css.textContent='.model-pick{position:fixed;z-index:3;top:calc(var(--top,68px) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:2px;width:max-content;padding:3px;border-radius:99px;background:#121016cc}.model-pick button{white-space:nowrap;padding:5px 14px;border-radius:99px;font-size:12px}.model-pick [aria-pressed=true]{background:#ffffff2b}body[data-view]:not([data-view=player]) .model-pick{display:none}';document.head.append(css);
 function use(m){if(!models[m])m='modern';if(m!==mode){
  const[group,scale,y,floor]=models[m],was=mode!=='modern',is=m!=='modern';
@@ -207,6 +243,7 @@ function fit(){
    for(const x of[min.x,max.x])for(const y of[min.y,max.y])for(const z of[min.z,max.z]){v.set(x,y,z).applyMatrix4(o.matrixWorld).project(C);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}}
   o.children.forEach(walk)})(S);
  if(x1<x0)return;
+ if(mode==='modern'&&innerWidth>760&&x0>-.99&&x1<.99&&y0>-.99&&y1<.99){view=null;return}
  const top=Math.max(0,ui.getBoundingClientRect().bottom-el.getBoundingClientRect().top+8),free=Math.max(.3,(h-top-8)/h);
  const k=Math.min(1.94/(x1-x0),2*free/(y1-y0),1.5),mid=-(top-8)/h;
  const want=[k,k*(x0+x1)/2*w/2,(mid-k*(y0+y1)/2)*h/2];
