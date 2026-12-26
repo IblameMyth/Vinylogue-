@@ -1,0 +1,20 @@
+.actions,.list-tools{display:flex;gap:6px;flex-wrap:wrap}.list-tools{margin:6px 0}.actions .on{background:var(--hot)}.only-phone,.m-line{display:none}
+.t-find,.t-hist{grid-column:span 6}.t-today{grid-column:span 6;background:linear-gradient(140deg,#ffb02e77,#ff4fa344)!important}
+.t-find input{width:100%;min-height:48px;padding:0 18px;border-radius:99px;border:1px solid #ffffff55;background:#0004;color:#fff;font:inherit;font-size:16px}
+.pin{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#000a;font-size:18px;color:var(--sun)}
+#pls.rows{grid-template-columns:1fr}#pls.rows .track{flex-direction:row;align-items:center;gap:36px}#pls.rows .track .disc{width:64px;flex:none}
+.offline{position:fixed;top:0;left:0;right:0;z-index:9;padding:8px;text-align:center;background:var(--sun);color:#1b1230;font-weight:600}
+@media(max-width:760px){
+ .only-phone{display:inline-block}
+ body>.actions{position:fixed;z-index:2;left:10px;right:10px;top:calc(var(--top) + 4px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ body>.actions .chip{flex:1 0 auto;min-height:40px;background:#ffffff1f;backdrop-filter:blur(18px)}body>.actions .on{background:var(--hot)}
+ body[data-view]:not([data-view=player]) :is(.actions,.m-line){display:none}
+ #deck{top:calc(var(--top) + 50px);height:calc(100% - var(--top) - var(--nav) - 260px)}
+ #now{padding:10px 14px;border-radius:22px;width:calc(100% - 20px);background:#ffffff14;border:1px solid #ffffff30;backdrop-filter:blur(20px)}
+ #now #badge{display:none}
+ .dock>button.main{min-width:84px;min-height:52px;font-size:16px}
+ .studio-grid{grid-template-columns:1fr 1fr;gap:10px}.studio-grid>*{grid-column:1/-1}.studio-grid>.t-lib,.studio-grid>.t-today{grid-column:span 1}
+ .tile{padding:14px;border-radius:22px}.tile .chip{min-height:44px}.nums{gap:12px}.nums b{font-size:30px}
+ .m-line{display:block;position:fixed;left:0;bottom:var(--nav);height:3px;z-index:5;background:linear-gradient(90deg,var(--hot),var(--cool))}
+ .panel .track{min-height:60px}
+}

@@ -27,3 +27,5 @@
 #seek::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--hot) var(--fill,0%),#ffffff40 0)}
 /* stop the player showing through the dashboard */
 .welcome{background:radial-gradient(ellipse at 50% 20%,#2a1650,#07050b 70%)}
+/* Dashboard and My playlists stay in the bar on phones */
+@media(max-width:760px){header button#dash,header button#mypl{display:block;padding:6px;font-size:12px}header b{padding:0 4px}#g{max-width:80px}}

@@ -32,7 +32,7 @@ hb('Share',()=>{if(cur?.src!=='youtube')return toast('Play a searched song first
 const focus=hb('Focus',()=>focus.textContent=document.body.classList.toggle('zen')?'Exit focus':'Focus');
 /* command palette */
 const pal=make('dialog','glass pal','<input placeholder="Type a command or a song" aria-label="Command"><div></div>'),inp=pal.firstChild,out=pal.lastChild;
-const cmds=[['Play or pause',()=>$('play').click()],['Next song',()=>$('next').click()],['Shuffle',()=>$('shuffle').click()],['Open or close lid',()=>$('lid').click()],['Change view',()=>$('view').click()],['My playlists',()=>$('g').click()],['Focus mode',()=>focus.click()]];
+const cmds=[['Play or pause',()=>$('play').click()],['Next song',()=>$('next').click()],['Shuffle',()=>$('shuffle').click()],['Open or close lid',()=>$('lid').click()],['Change view',()=>$('view').click()],['My playlists',()=>library()],['Focus mode',()=>focus.click()]];
 function list(){const t=inp.value.trim();out.textContent='';const hit=cmds.filter(c=>c[0].toLowerCase().includes(t.toLowerCase()));if(t)hit.push([`Search for “${t}”`,()=>run(t)]);hit.forEach(([n,f])=>make('button','',n,out).onclick=()=>{pal.close();f()});hit.length&&(out.lastChild.title='')}
 inp.oninput=list;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.firstChild?.click()}};
 pal.onclick=e=>e.target===pal&&pal.close();

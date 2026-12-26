@@ -57,7 +57,7 @@ nav.addEventListener('pointermove',e=>{if(sliding)nav.firstChild.style.transform
 nav.addEventListener('pointerup',e=>{if(sliding){sliding=false;show(ids[at(e)])}});
 nav.addEventListener('pointercancel',()=>{sliding=false;mark(document.body.dataset.view)});
 /* welcome page navigation */
-const w=document.querySelector('.welcome'),parts=[['Home','.hero'],['Features','.bento'],['Steps','.steps'],['Questions','details']].map(([t,s])=>[t,w.querySelector(s)]);
+const w=document.querySelector('.welcome'),parts=[['Home','.hero'],['Features','.bento']].map(([t,s])=>[t,w.querySelector(s)]);
 const wn=document.createElement('nav');wn.className='w-nav';wn.setAttribute('aria-label','Welcome sections');w.append(wn);
 parts.forEach(([t,el])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>el.scrollIntoView({behavior:'smooth',block:'center'});wn.append(b)});
 const spy=()=>{let i=0;parts.forEach(([,el],n)=>{if(el.getBoundingClientRect().top<innerHeight*.55)i=n});if(w.scrollTop+w.clientHeight>=w.scrollHeight-4)i=parts.length-1;[...wn.children].forEach((b,n)=>b.classList.toggle('on',n===i))};
