@@ -1,8 +1,12 @@
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('on'),1800)};
 const flip=id=>{const on=$(id).classList.toggle('on');toast($(id).getAttribute('aria-label')+(on?' on':' off'));return on};
-$('shuffle').onclick=()=>flip('shuffle');$('repeat').onclick=()=>flip('repeat');
+$('shuffle').onclick=()=>flip('shuffle');
 function step(d){if(!crate.length)return;let i=crate.indexOf(cur)+d;if($('shuffle').classList.contains('on')&&crate.length>1)do i=Math.floor(Math.random()*crate.length);while(crate[i]===cur);put(crate[(i+crate.length)%crate.length])}
-next=()=>{if($('repeat').classList.contains('on')&&cur){P[cur.src].to(0);setPlay(true)}else step(1)};
+/* repeat: 0 off, 1 play the song once more then move on, 2 loop it */
+let rep=0,replayed=null,endedAt=0;
+next=()=>{if(Date.now()-endedAt<1500)return;endedAt=Date.now();
+ if(cur&&(rep===2||(rep===1&&replayed!==cur))){replayed=cur;P[cur.src].to(0);setPlay(true)}else{replayed=null;step(1)}};
+$('repeat').onclick=()=>{rep=(rep+1)%3;replayed=null;const b=$('repeat');b.classList.toggle('on',rep>0);b.textContent=['↻','↻ 1','↻ ∞'][rep];b.dataset.tip=['Repeat off (R)','Repeat once (R)','Loop this song (R)'][rep];b.setAttribute('aria-label',b.dataset.tip);toast(['Repeat off','Repeats once, then next song','Looping this song'][rep])};
 $('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 let before=.7;
 const volume=v=>{$('vol').value=v;$('vol').dispatchEvent(new Event('input'))};

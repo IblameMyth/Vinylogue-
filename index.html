@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vinyl Room</title>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
-<link rel="stylesheet" href="mobile.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="mobile.css?v=24">
 </head>
 <body>
 <div class="beams" aria-hidden="true"></div><div id="glow" aria-hidden="true"></div>
 <header class="glass"><b>VINYL</b><i id="lens"></i><button id="view">Top view</button><button id="lid">Lid</button><button id="help" data-tip="Shortcuts (?)">?</button><button id="g">Sign in</button></header>
 <div id="now" aria-live="polite"><span id="badge">Stopped</span><b id="title">Pick a record</b><span id="artist">Search, or choose from the list.</span>
 <div class="bar"><time id="t0">0:00</time><input id="seek" type="range" max="1000" value="0" aria-label="Seek"><time id="t1">0:00</time><button id="fav" data-tip="Save song" aria-label="Save song">♡</button></div></div>
-<div id="yt"><div id="ytp"></div></div>
+<div id="yt" aria-hidden="true"><div id="ytp"></div></div>
 <section class="panel glass" id="crate"><nav class="tabs"><button data-tab="list" class="on">Songs</button><button data-tab="favs">Saved</button></nav><p id="msg" role="status">Search for a song or open a playlist.</p><div id="list"></div><div id="favs" hidden></div><div id="pls" hidden>Sign in to see your playlists.</div><label class="file">Add from this device<input id="files" type="file" accept="audio/*" multiple hidden></label></section>
 <div class="dock glass"><label class="search"><input id="q" placeholder="Search a song or paste a link" aria-label="Search songs" autocomplete="off" spellcheck="false" enterkeyhint="search"><button id="clear" aria-label="Clear search">×</button><kbd>/</kbd></label><button id="go">Search</button>
 <button id="shuffle" data-tip="Shuffle (S)" aria-label="Shuffle">⤮</button><button id="prev" data-tip="Previous" aria-label="Previous">⏮</button><button id="play" class="main">Play</button><button id="next" data-tip="Next" aria-label="Next">⏭</button><button id="repeat" data-tip="Repeat one (R)" aria-label="Repeat one">↻</button>
@@ -26,13 +26,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=23"></script>
-<script src="app.js?v=23"></script>
-<script src="ui.js?v=23"></script>
-<script src="backdrop.js?v=23"></script>
-<script src="extras.js?v=23"></script>
-<script src="welcome.js?v=23"></script>
-<script src="playlists.js?v=23"></script>
-<script src="mobile.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="app.js?v=24"></script>
+<script src="ui.js?v=24"></script>
+<script src="backdrop.js?v=24"></script>
+<script src="extras.js?v=24"></script>
+<script src="welcome.js?v=24"></script>
+<script src="playlists.js?v=24"></script>
+<script src="mobile.js?v=24"></script>
 </body>
 </html>

@@ -78,10 +78,5 @@ body:has(.panel.on) .side.right{visibility:hidden}
 .panel-x{float:right}
 @media(max-width:760px){.panel-x{display:none}}
 
-/* the YouTube player stays visible, as YouTube requires */
-#yt{display:none;left:auto;top:auto;right:16px;bottom:96px;width:250px;height:200px;z-index:1;border-radius:16px;overflow:hidden;background:#000}
 .pl-add{grid-column:1/-1;display:flex;gap:8px}.pl-add input{flex:1;min-width:0;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#ffffff0c;color:inherit;font:inherit;font-size:16px}
-@media(min-width:1200px){.side.right{bottom:308px}}
-@media(max-width:1199px){#yt{top:70px;bottom:auto}}
-@media(max-width:760px){#yt{top:var(--top);left:50%;right:auto;transform:translateX(-50%);width:min(356px,calc(100% - 20px))}
- body:has(#yt[style*="block"]) #deck{top:calc(var(--top) + 206px);height:calc(100% - var(--top) - var(--nav) - 396px);min-height:120px}}
+
