@@ -34,5 +34,3 @@ setInterval(()=>{const[p,d]=cur?P[cur.src].pos():[0,0];$('t0').textContent=clock
  crate.forEach(t=>{t.el.classList.toggle('now',t===cur);t.el.classList.toggle('live',t===cur&&playing);if(t.src==='youtube')t.el.firstChild.style.setProperty('--art',`url(https://i.ytimg.com/vi/${t.id}/default.jpg)`)})},250);
 /* closed lid makes the sound quieter */
 setInterval(()=>{if(cur)P[cur.src].vol(Math.max(0,Math.min(1,$('vol').value*(.3+.7*lidAmt))))},80);
-/* load Google sign-in early so the account window is not blocked */
-loadScript('https://accounts.google.com/gsi/client').catch(()=>{});

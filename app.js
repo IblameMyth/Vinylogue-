@@ -199,29 +199,41 @@ au.volume=.7;
 
 
 
-/* YouTube sign-in: stays signed in across reloads */
-let session=null;try{session=JSON.parse(store.get('auth'))}catch{}
-let token=session?.token||'';
-const save=()=>store.set('auth',session?JSON.stringify(session):'');
-function ensure(){if(token&&Date.now()<session?.exp)return Promise.resolve();
- return new Promise((ok,no)=>{if(!window.google?.accounts)return no(Error('Google is still loading. Try again in a moment.'));
-  google.accounts.oauth2.initTokenClient({client_id:window.CONFIG?.googleClientId||'10429581879-j7k021v1g7vo628dt4qk82imqrks644j.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/youtube.readonly',
-   callback:t=>{if(!t.access_token)return no(Error('Sign-in was cancelled.'));token=t.access_token;session={...session,token,exp:Date.now()+(t.expires_in-60)*1000};save();ok()},
-   error_callback:e=>no(Error(e.type==='popup_failed_to_open'?'Your browser blocked the Google window.':'Sign-in was not finished.'))}).requestAccessToken({prompt:session?.user?'':'select_account'})})}
-async function mine(path,p){let items=[],pageToken='';do{const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({maxResults:50,...p,pageToken}),{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(r.status===401?'Sign in again.':plain(j.error?.message||'Could not load your library.'))}
-  const j=await r.json();items.push(...j.items);pageToken=j.nextPageToken||''}while(pageToken&&items.length<500);return items}
+/* Sign-in with Firebase. Playlists are public or unlisted ones, read with the API key. */
+let session=null;try{session=JSON.parse(store.get('fbauth'))}catch{}
+store.set('auth','');
+const save=()=>store.set('fbauth',session?JSON.stringify(session):'');
+const fb=window.firebase&&window.CONFIG?.firebase?.apiKey?firebase.initializeApp(window.CONFIG.firebase):null;
+let uid='';
+const profile=()=>fb.firestore().collection('users').doc(uid);
+async function all(path,p){let items=[],pageToken='';do{const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({maxResults:50,...p,pageToken,key:window.CONFIG.youtubeApiKey}));
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(plain(j.error?.message||'Could not load from YouTube.'))}
+  const j=await r.json();items.push(...(j.items||[]));pageToken=j.nextPageToken||''}while(pageToken&&items.length<500);return items}
 const showTab=n=>document.querySelector('[data-tab="'+n+'"]').click();
-async function playList(load){try{await ensure()}catch(e){toast(e.message);return say(e.message)}showTab('list');say('Loading…');try{const found=await load();$('list').textContent='';crate=[];found.forEach(f=>addTrack('youtube',...f));say(found.length?'':'No playable songs here.');if(crate.length)await put(crate[0])}catch(e){say(e.message)}}
-const fromList=id=>async()=>(await mine('playlistItems',{part:'snippet',playlistId:id})).map(v=>v.snippet).filter(v=>v.videoOwnerChannelTitle).map(v=>[v.resourceId.videoId,v.title,v.videoOwnerChannelTitle.replace(/ - Topic$/,'')]);
-const liked=async()=>(await mine('videos',{part:'snippet',myRating:'like'})).filter(v=>v.snippet.categoryId==='10').map(v=>[v.id,v.snippet.title,v.snippet.channelTitle.replace(/ - Topic$/,'')]);
+async function playList(load){showTab('list');say('Loading…');try{const found=await load();$('list').textContent='';crate=[];found.forEach(f=>addTrack('youtube',...f));say(found.length?'':'No playable songs here.');if(!found.length)toast('No playable songs here.');else await put(crate[0])}catch(e){say(e.message);toast(e.message)}}
+const fromList=id=>async()=>(await all('playlistItems',{part:'snippet',playlistId:id})).map(v=>v.snippet).filter(v=>v.videoOwnerChannelTitle).map(v=>[v.resourceId.videoId,v.title,v.videoOwnerChannelTitle.replace(/ - Topic$/,'')]);
+async function loadLists(){const{handle,links=[]}=session;let found=[];
+ if(handle){const[ch]=await all('channels',{part:'id',forHandle:handle});if(!ch)throw Error('No YouTube channel has that handle.');found=await all('playlists',{part:'snippet,contentDetails',channelId:ch.id})}
+ if(links.length)found.push(...await all('playlists',{part:'snippet,contentDetails',id:links.join()}));
+ const seen=new Set();session.lists=found.filter(l=>!seen.has(l.id)&&seen.add(l.id)).map(l=>({id:l.id,name:l.snippet.title,count:l.contentDetails.itemCount,img:l.snippet.thumbnails?.default?.url}));save();drawLibrary()}
+async function addSource(text){const link=text.match(/[?&]list=([\w-]+)/),handle=text.match(/^(?:.*youtube\.com\/)?@([^/?\s]+)/);
+ if(!link&&!handle)throw Error('Enter an @handle or a playlist link.');
+ const old={handle:session.handle,links:session.links};
+ if(link)session.links=[...new Set([...(session.links||[]),link[1]])].slice(-50);else session.handle='@'+handle[1];
+ try{const before=link&&session.lists?.length;await loadLists();if(link&&!session.lists.some(l=>l.id===link[1]))throw Error('That playlist is private or does not exist.')}catch(e){Object.assign(session,old);save();throw e}
+ if(fb&&uid)profile().set({handle:session.handle||'',links:session.links||[]}).catch(()=>toast('Saved on this device only.'))}
 function library(){openPlaylists()}
-function drawLibrary(){const box=$('pls'),add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.append(e);return e};box.textContent='';
- if(!session?.lists){add('p','','Sign in to see your playlists.');add('button','chip','Sign in with Google').onclick=e=>{e.stopPropagation();$('g').click()};return}
- const row=(name,info,load,img)=>{const b=add('button','track','');b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=name;b.lastChild.lastChild.textContent=info;if(img)b.firstChild.style.setProperty('--art','url('+img+')');b.onclick=()=>playList(load)};
- row('Liked music','From your likes',liked);session.lists.forEach(l=>row(l.name,l.count+' songs',fromList(l.id),l.img))}
-async function signIn(){await ensure();
- const[ch]=await mine('channels',{part:'snippet',mine:true}),lists=await mine('playlists',{part:'snippet,contentDetails',mine:true});
- session.user={name:ch?.snippet.title||'You',pic:ch?.snippet.thumbnails?.default?.url||''};
- session.lists=lists.map(l=>({id:l.id,name:l.snippet.title,count:l.contentDetails.itemCount,img:l.snippet.thumbnails?.default?.url}));save();drawLibrary()}
-function signOut(){if(token)window.google?.accounts.oauth2.revoke(token,()=>{});session=null;token='';save();if(playing)setPlay(false);crate=[];$('list').textContent='';drawLibrary()}
+function drawLibrary(){const box=$('pls'),add=(tag,cls,text,to=box)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;to.append(e);return e};box.textContent='';
+ if(!session?.user){add('p','','Sign in to see your playlists.');add('button','chip','Sign in with Google').onclick=e=>{e.stopPropagation();$('g').click()};return}
+ const form=add('form','pl-add',''),input=add('input','','',form);input.placeholder='Your YouTube @handle or a playlist link';input.setAttribute('aria-label',input.placeholder);add('button','main','Add',form);
+ form.onsubmit=async e=>{e.preventDefault();try{toast('Loading…');await addSource(input.value.trim());toast('Playlists added')}catch(err){toast(err.message)}};
+ if(!session.lists?.length)add('p','pl-add','Only public and unlisted playlists can be shown. A handle lists public ones; paste a link for an unlisted one.');
+ (session.lists||[]).forEach(l=>{const b=add('button','track','');b.innerHTML='<span class="disc"></span><span><span></span><small></small></span>';b.lastChild.firstChild.textContent=l.name;b.lastChild.lastChild.textContent=l.count+' songs';if(l.img)b.firstChild.style.setProperty('--art','url('+l.img+')');b.onclick=()=>playList(fromList(l.id))})}
+async function signIn(){if(!fb)throw Error('Add your Firebase settings in config.js.');
+ const{user}=await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());await useUser(user);drawLibrary()}
+async function useUser(user){uid=user.uid;if(session?.uid!==uid)session={uid};
+ session.user={name:user.displayName||'You',pic:user.photoURL||''};save();
+ try{const d=(await profile().get()).data();if(d)Object.assign(session,d)}catch{}
+ if(session.handle||session.links?.length)await loadLists().catch(e=>toast(e.message));else save()}
+function signOut(){fb?.auth().signOut();session=null;uid='';save();if(playing)setPlay(false);crate=[];$('list').textContent='';drawLibrary()}
+fb?.auth().onAuthStateChanged(async user=>{if(user){if(uid!==user.uid){await useUser(user);drawLibrary()}}else if(session){session=null;save();$('g').textContent='Sign in';$('g').classList.remove('me');drawLibrary()}});

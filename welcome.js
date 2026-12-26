@@ -6,9 +6,9 @@ const w=make('div','welcome',`<div class="w-in">
 <h1>Your music, on vinyl</h1><p class="lead">Spin <b id="rot">Bollywood classics</b> on a deck you can touch.</p>
 <div class="cta"><button id="w-go" class="main glow">Sign in with Google</button><button id="w-skip">Continue without signing in</button></div><p id="w-msg" role="status"></p>
 <div class="w-mq"><div>${'<span>Jazz ♫ Lo-fi ♫ Romantic ♫ Party ♫ 90s ♫ Retro ♫ </span>'.repeat(2)}</div></div>
-<div class="bento">${[['◉','A real deck','Drop the needle, scratch the record and close the lid.'],['♫','Your playlists','Sign in to play your YouTube playlists and liked music.'],['⌘','Quick commands','Press Ctrl K to search or control the player.'],['☾','Sleep timer','The music stops while you drift off.']].map(([i,t,d])=>`<section class="card glass"><i>${i}</i><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
+<div class="bento">${[['◉','A real deck','Drop the needle, scratch the record and close the lid.'],['♫','Your playlists','Sign in, add your YouTube handle and play your playlists.'],['⌘','Quick commands','Press Ctrl K to search or control the player.'],['☾','Sleep timer','The music stops while you drift off.']].map(([i,t,d])=>`<section class="card glass"><i>${i}</i><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
 <ol class="steps"><li>Sign in</li><li>Pick a record</li><li>Press start</li></ol>
-<details class="card glass"><summary>Can Vinylogue change my playlists?</summary><p>No. It asks for read-only access.</p></details>
+<details class="card glass"><summary>Can Vinylogue change my playlists?</summary><p>No. It never gets access to your YouTube account. It only reads public and unlisted playlists.</p></details>
 <details class="card glass"><summary>Do I have to sign in?</summary><p>No. You can search and play songs without it.</p></details>
 <a href="privacy.html">Privacy policy</a></div>`);
 const msg=w.querySelector('#w-msg'),enter=()=>{w.classList.add('gone');setTimeout(()=>w.hidden=true,500)},showWelcome=()=>{w.hidden=false;w.classList.remove('gone')};
