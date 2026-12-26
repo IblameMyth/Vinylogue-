@@ -139,10 +139,12 @@ async function find(q){const id='s:'+q.toLowerCase(),old=store.get(id);if(old)re
  const r=await fetch('https://www.googleapis.com/youtube/v3/search?'+new URLSearchParams({part:'snippet',type:'video',videoCategoryId:'10',videoEmbeddable:'true',maxResults:10,q,key:window.CONFIG.youtubeApiKey}));
  if(!r.ok)throw Error(r.status===403||r.status===429?'Search is unavailable: daily limit reached or key not allowed.':'Search failed. Check the API key in config.js.');
  const found=(await r.json()).items.map(v=>['youtube',v.id.videoId,plain(v.snippet.title),plain(v.snippet.channelTitle)]);store.set(id,JSON.stringify(found));return found}
-$('q').onkeydown=async e=>{if(e.key!=='Enter')return;const q=$('q').value.trim();if(!q)return;open('crate');
+$('go').onclick=()=>search();
+$('q').onkeydown=e=>{if(e.key==='Enter')search()};
+async function search(){const q=$('q').value.trim();if(!q)return;open('crate');
  if(!window.CONFIG?.youtubeApiKey)return say('Site owner: add youtubeApiKey in config.js.');
  say('Searching…');
- try{const found=await find(q);$('list').textContent='';crate=[];found.forEach(f=>addTrack(...f));say(found.length?'':'No songs found. Try another name.')}catch(err){say(err.message)}};
+ try{const found=await find(q);$('list').textContent='';crate=[];found.forEach(f=>addTrack(...f));say(found.length?'':'No songs found. Try another name.')}catch(err){say(err.message)}}
 $('files').onchange=e=>[...e.target.files].forEach(f=>addTrack('file',URL.createObjectURL(f),f.name.replace(/\.\w+$/,''),'From this device'));
 /* Crackle */
 let ac,gain,crack=false;
