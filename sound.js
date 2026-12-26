@@ -13,20 +13,24 @@ const wood=(k=1)=>{tone(150*k,.16,.8,'sine',0,90*k);tone(330*k,.09,.35,'triangle
 const glass=()=>{[2093,3322,4699].forEach((f,i)=>tone(f,.42-i*.1,.12-i*.03,'sine',.012));hiss(5200,6,.04,.35,.012)};
 const lidSound=m=>{log.push('lid '+m);
  if(m==='modern'){wood(1.15);glass()}
- else if(m==='case'){wood(1);hiss(1800,8,.03,.5,.07);tone(1400,.03,.15,'square',.07)} /* suitcase: thud, then the latches */
+ else if(m==='case'){wood(.82);tone(92,.24,.45,'sine',0,62);hiss(420,1,.09,.3)} /* wooden lid meeting a wooden case */
  else{wood(.7);tone(78,.3,.6,'sine',0,55)}};                                             /* large cabinet: deeper */
 
-/* old decks: a soft, muffled key press. No buzzy waveforms or high ringing, which sounded cheap */
-const PITCH={play:.94,next:1.04,prev:.96,mute:.9,33:1,45:1.08,shuffle:1.06,repeat:1.02};
-const thock=(p,body,top,gain=1)=>{tone(body*p,.07,.32*gain,'sine',0,body*.6*p);hiss(top*p,.8,.018,.22*gain);tone(body*.8*p,.05,.1*gain,'sine',.045,body*.5*p)}; /* down, then a quieter release */
-const VOICE={
- retro:p=>thock(p,170,900),      /* wood and brass: deepest */
- case: p=>thock(p,210,1200),     /* suitcase key */
- hifi: p=>thock(p,250,1500,.85), /* cassette-deck key: a little lighter */
- modern:p=>{hiss(4200*p,2,.008,.45);tone(660*p,.09,.24,'sine',0,600*p)}};                                        /* soft tap, unchanged */
+/* one distinct mechanical sound per button; each era only shifts the pitch a little */
+const PITCH={play:1,next:1,prev:1,mute:1,33:1,45:1,shuffle:1,repeat:1};
+const ERA={retro:.85,case:1,hifi:1.15,modern:1.3};
+const BUTTON={
+ play:k=>{tone(170*k,.09,.45,'sine',0,85*k);hiss(1100*k,.9,.025,.3);hiss(2200*k,1.5,.012,.2,.075)},        /* clunk, then latch */
+ next:k=>{[0,.055,.11].forEach((d,i)=>hiss((1500+i*500)*k,3,.012,.4,d))},                                  /* rising ratchet */
+ prev:k=>{[0,.055,.11].forEach((d,i)=>hiss((2500-i*500)*k,3,.012,.4,d))},                                  /* falling ratchet */
+ mute:k=>{tone(230*k,.2,.35,'sine',0,55*k);hiss(300*k,.8,.12,.25)},                                        /* damped thump */
+ 33:k=>{hiss(800*k,2,.02,.45);tone(330*k,.3,.2,'sine',.03,220*k)},                                         /* lever, slowing down */
+ 45:k=>{hiss(1900*k,2,.015,.4);tone(330*k,.24,.2,'sine',.03,540*k)},                                       /* lever, speeding up */
+ shuffle:k=>{for(let i=0;i<6;i++)hiss((900+Math.random()*2200)*k,2,.014,.28,i*.035)},                      /* shuffling cards */
+ repeat:k=>{tone(520*k,.12,.2);tone(520*k,.14,.16,'sine',.13)}};                                           /* two equal notes */
 const last={};
 const press=a=>{a=String(a);const t=performance.now();if(t-(last[a]||0)<180)return;last[a]=t;const m=era();log.push(m+' '+a);
- VOICE[m](PITCH[a]||1)};
+ BUTTON[a]?.(ERA[m])};
 let step=null,tick=0;
 const volume=v=>{const s=Math.round(v*20);if(step===null||s===step){step=s;return}step=s;const t=performance.now();if(t-tick<45)return;tick=t;
  const m=era(),p=.7+v*.7;log.push(m+' volume');

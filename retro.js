@@ -260,16 +260,26 @@ for(const root of[G,P,H])root.traverse(o=>{const m=o.material;if(m&&m.isMeshStan
 {
 const srgb=R.outputEncoding===T.sRGBEncoding,lin=h=>{const c=new T.Color(h);return srgb?c.convertSRGBToLinear():c};
 const mat=(h,o)=>{const m=std({envMap:env,...o});m.color.copy(lin(h));return m};
-const leather=tex(1024,1024,g=>{g.fillStyle='#123c2e';g.fillRect(0,0,1024,1024);for(let i=0;i<14000;i++){g.fillStyle=i%2?'rgba(120,190,150,.13)':'rgba(0,10,5,.35)';g.beginPath();g.ellipse(Math.random()*1024,Math.random()*1024,1+Math.random()*4,1+Math.random()*3,Math.random()*3,0,7);g.fill()}});
-leather.encoding=R.outputEncoding;
-Object.assign(alu,{map:leather,bumpMap:leather,bumpScale:.018,metalness:0,roughness:.48,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.6,needsUpdate:true});
-wrap.color.copy(lin(0xe6c8ae));
-P.traverse(o=>{const m=o.material;if(m&&m.metalness===1){m.color.copy(lin(0xd9ac55));m.roughness=.24;m.envMapIntensity=1.5;m.needsUpdate=true}});
+/* 60s keeps mahogany and brass. 80s: silver and black with racing stripes */
+const top=tex(1024,1024,g=>{g.fillStyle='#141416';g.fillRect(0,0,1024,1024);g.fillStyle='rgba(255,255,255,.05)';for(let y=0;y<1024;y+=9)g.fillRect(0,y,1024,2);
+ ['#e33b2f','#f2801e','#f5c518'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,872+i*30,1024,17)})});
+top.encoding=R.outputEncoding;
+Object.assign(alu,{map:top,bumpMap:null,metalness:.3,roughness:.42,clearcoat:.3,needsUpdate:true});
+const paint=(m,h,o)=>{Object.assign(m,{map:null,bumpMap:null,roughnessMap:null,...o,needsUpdate:true});m.color.copy(lin(h))};
+P.traverse(o=>{const m=o.material;if(m&&m.metalness===1){m.color.copy(lin(0xdfe3e8));m.roughness=.22;m.needsUpdate=true}});
+paint(wrap,0xaeb4bb,{metalness:.85,roughness:.34,clearcoat:.2});
+paint(tan,0x111113,{roughness:.5});
+paint(ivory,0xd8dce0,{metalness:.3,roughness:.3});
+/* 2000s: gloss white cabinet with blue light */
+H.traverse(o=>{const m=o.material;if(o.isMesh&&m.map&&m.map===walnut)paint(m,0xf2f4f7,{metalness:0,roughness:.12,clearcoat:1,clearcoatRoughness:.04})});
+const glow=new T.MeshBasicMaterial({color:lin(0x2aa8ff),toneMapped:false});
+for(const y of[-.1,-3.0])add(new T.BoxGeometry(7.9,.05,.04),glow,0,y,3.14,H);
+for(const x of[-4.21,4.21])add(new T.BoxGeometry(.03,.05,5.8),glow,x,-.1,0,H);
 /* sound box face: spun metal ring around a ribbed mica diaphragm */
 const disc=(rim,mid)=>{const t=tex(512,512,g=>{const c=256,ring=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,r,0,7);g.fill()};ring(256,'#0b0908');ring(214,rim);ring(188,'#15100d');ring(166,mid);
  g.lineWidth=3;for(let i=0;i<48;i++){const a=i/48*6.283;g.strokeStyle=i%2?'rgba(255,240,210,.28)':'rgba(0,0,0,.4)';g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*164,c+Math.sin(a)*164);g.stroke()}
  for(const q of[130,92])  {g.strokeStyle='rgba(255,235,200,.4)';g.beginPath();g.arc(c,c,q,0,7);g.stroke()}ring(46,rim);ring(20,'#0b0908')});t.encoding=R.outputEncoding;return t};
-for(const[id,metalHex,rim,mid]of[['retro',0xc99a45,'#d8b46a','#5a2a14'],['case',0xd9ac55,'#dcb86c','#3c2418'],['hifi',0xd5d8dc,'#c9ccd0','#23262b']]){
+for(const[id,metalHex,rim,mid]of[['retro',0xc99a45,'#d8b46a','#5a2a14'],['case',0xdfe3e8,'#c9ccd0','#8f1f18'],['hifi',0xd5d8dc,'#c9ccd0','#23262b']]){
  const A=arms[id];A.clear();
  const metal=mat(metalHex,{metalness:1,roughness:.2,envMapIntensity:1.5}),lacquer=mat(0x100c0a,{roughness:.18,clearcoat:1,clearcoatRoughness:.05});
  const curve=new T.CatmullRomCurve3([[0,-.4,0],[0,.15,0],[.1,.4,.7],[.2,.4,1.9],[0,.25,2.9],[-.16,.1,3.4]].map(p=>new T.Vector3(...p)));
@@ -322,4 +332,7 @@ let view=null;(function frame(){requestAnimationFrame(frame);fit()})();
 const refit=()=>{view=null};
 ui.onclick=e=>{const b=e.target.closest('button');if(b)use(b.dataset.m)};
 let saved='modern';try{saved=localStorage.getItem('model')||saved}catch{}use(saved);window.RM={G,P,H,sets,vols};
+/* something outside this file recolours these decks on 33/45: hold their finished look */
+const held=[];for(const root of[P,H])root.traverse(o=>{if(o.isMesh&&o.material.color)held.push([o,o.material,o.material.color.clone(),o.material.emissive?.clone()])});
+(function hold(){requestAnimationFrame(hold);for(const[o,m,c,e]of held){o.material=m;m.color.copy(c);if(e)m.emissive.copy(e)}})();
 })();
