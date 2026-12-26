@@ -37,17 +37,17 @@ const arm='<svg viewBox="0 0 96 150" width="96" height="150"><circle cx="74" cy=
 const pink=c=>{const m=c.match(/[\d.]+/g);if(!m||m[3]==='0')return false;const[r,g,b]=m.map(Number);return r>180&&b>110&&g<150};
 const paint=e=>{if(!(e instanceof HTMLElement)||e.dataset.th||/^(CANVAS|IMG|IFRAME|SCRIPT|STYLE)$/.test(e.tagName)||e.closest('.model-pick,#yt'))return;
  const w=e.offsetWidth,h=e.offsetHeight;if(!w||!h)return;const s=getComputedStyle(e),grad=s.backgroundImage.includes('gradient'),fill=grad||!/rgba\(.*, 0\)$|transparent/.test(s.backgroundColor),round=parseFloat(s.borderTopLeftRadius)>=8;
+ /* the album cover (a square holding the play key) keeps its own look */
+ if(fill&&w>=100&&w<=240&&Math.abs(w-h)<3&&e.querySelector('button')&&e.textContent.trim().length<3)return;
  let t='';
  if(e.matches('button')&&e.textContent.trim()!=='Back to player')t=w>24&&h>20&&h<=60&&!(w===h&&e.closest('.th-record'))?'th-key':'';
  else if(e.textContent.trim()==='Back to player'&&e.matches('button,a'))t='th-key th-main';
  else if(e.matches('header,.dock'))t='th-card'+(e.matches('header')?' th-plate':'');
  else if(grad&&w>=innerWidth*.9&&h>=innerHeight*.9)t='th-page';
  else if(h<=12&&pink(s.backgroundColor))t='th-accent';
- else if(fill&&w>=100&&w<=240&&Math.abs(w-h)<3&&e.querySelector('button')&&e.textContent.trim().length<3&&e.closest('.th-card')&&!document.querySelector('.th-record'))t='th-record';
  else if(round&&fill&&w>150&&h>44&&!e.matches('input,label'))t='th-card';
  if(!t)return;e.dataset.th=1;e.classList.add(...t.split(' '));
- if(t==='th-record'){const box=e.parentElement;if(getComputedStyle(box).position==='static')box.style.position='relative';
-  const a=document.createElement('div');a.className='th-arm';a.dataset.th=1;a.innerHTML=arm;a.style.left=e.offsetLeft+w-48+'px';a.style.top=e.offsetTop-20+'px';box.append(a)}};
+};
 /* only look at what changed, and do it before the next frame so the old look never shows */
 const pending=new Set();let queued=false;
 const flush=()=>{queued=false;const d=document.documentElement;d.dataset.era=document.querySelector('.model-pick [aria-pressed=true]')?.dataset.m||'modern';
