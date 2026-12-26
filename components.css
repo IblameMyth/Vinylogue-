@@ -18,7 +18,12 @@
 .flip{perspective:700px;padding:0;border-radius:18px;white-space:normal;overflow:visible}.flip span{display:grid;transform-style:preserve-3d;transition:transform .5s}.flip.turn span{transform:rotateY(180deg)}
 .flip em{grid-area:1/1;min-height:110px;display:grid;place-items:center;padding:14px;font-style:normal;border:1px solid var(--line);border-radius:18px;background:#17131f;backface-visibility:hidden}.flip em+em{transform:rotateY(180deg)}
 .mock{width:200px;padding:16px;border-radius:20px;display:flex;flex-direction:column;gap:6px;transition:transform .15s}.mock i{aspect-ratio:1;border-radius:12px;background:radial-gradient(circle,#111 0 8%,var(--hot) 9% 20%,#0000 21%),linear-gradient(135deg,#7a5cff,var(--cool))}
-.table table{width:100%;max-width:520px;border-collapse:collapse;border-radius:16px}.table td,.table th{padding:10px;border-bottom:1px solid var(--line)}.table td:first-child{text-align:left}
 .sw-c{width:36px;height:36px;padding:0;border:2px solid #fff5}.sw-c:hover{filter:brightness(1.15)}
 .wave{display:flex;gap:4px;height:34px;align-items:flex-end;margin-top:22px}.wave i{width:5px;height:100%;background:var(--cool);transform-origin:bottom;animation:eq .8s infinite alternate}
-.banner{width:100%;padding:28px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(120deg,#7a5cff55,#ff4fc344,#62dcff33) 0/200%;animation:sh 8s linear infinite;display:flex;flex-direction:column;align-items:center;gap:12px}
+/* visible seek track */
+#seek{background:none!important;height:18px!important}
+#seek::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--hot) var(--fill,0%),#ffffff40 0)}
+#seek::-webkit-slider-thumb{margin-top:-5px}
+#seek::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--hot) var(--fill,0%),#ffffff40 0)}
+/* stop the player showing through the dashboard */
+.welcome{background:radial-gradient(ellipse at 50% 20%,#2a1650,#07050b 70%)}

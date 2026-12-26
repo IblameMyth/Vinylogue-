@@ -61,7 +61,6 @@ const tilt=sec('tilt','How a playlist looks here','<div class="mock glass"><i></
 const m=q('.mock',tilt);m.onpointermove=e=>{const r=m.getBoundingClientRect();m.style.transform=`perspective(600px) rotateY(${(e.clientX-r.left-r.width/2)/8}deg) rotateX(${(r.height/2-e.clientY+r.top)/8}deg)`};m.onpointerleave=()=>m.style.transform='';
 
 /* guest table, try-a-song chips, shortcut keys, accent picker, equaliser, call to action */
-before(sec('table','With or without sign-in',`<table class="glass"><tr><th></th><th>Guest</th><th>Signed in</th></tr>${[['Search and play','✓','✓'],['Save songs on this device','✓','✓'],['Import playlists','–','✓']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`),'.steps');
 const tries=sec('tries','Try a song now',`<div class="row">${['Kajra Re','Die With A Smile','Old hindi classics','Lofi chill'].map(t=>`<button class="chip">${t}</button>`).join('')}</div>`);before(tries,'.steps');
 all('.chip',tries).forEach(b=>b.onclick=()=>{q('#w-skip').click();$('q').value=b.textContent;search(true)});
 before(sec('kbds','Keyboard shortcuts',`<div class="row">${[['Space','Play'],['/','Search'],['Ctrl K','Commands'],['M','Mute'],['S','Shuffle']].map(([k,t])=>`<span><kbd>${k}</kbd> ${t}</span>`).join('')}</div>`),'.steps');
@@ -70,6 +69,4 @@ const paint=(a,b)=>{document.documentElement.style.setProperty('--hot',a);docume
 all('.sw-c').forEach(b=>b.onclick=()=>{paint(b.dataset.a,b.dataset.b);store.set('accent',b.dataset.a+','+b.dataset.b)});
 const saved=store.get('accent');if(saved)paint(...saved.split(','));
 before(el('div','wave','<i></i>'.repeat(32)),'.steps');all('.wave i').forEach((b,i)=>b.style.animationDelay=-(i*37%13)/10+'s');
-before(el('section','banner','<h2>Ready to spin your playlist?</h2><button class="main">Show me how</button>'),'details');
-q('.banner button').onclick=open;
 })();

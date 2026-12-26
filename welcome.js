@@ -18,9 +18,12 @@ w.querySelector('#w-skip').onclick=()=>{try{sessionStorage.setItem('guest',1)}ca
 const g=$('g'),menu=make('div','menu glass');menu.hidden=true;
 function account(){const u=session?.user;g.textContent=u?u.name.split(' ')[0]:'Sign in';g.classList.toggle('me',!!u);g.style.setProperty('--pic',u?.pic?`url(${u.pic})`:'none')}
 async function go(report){report('Waiting for Google…');try{const p=signIn();await p;report('');account();enter();toast('Signed in')}catch(e){report(e.message)}}
-w.querySelector('#w-go').onclick=()=>go(t=>msg.textContent=t);
+const goBtn=w.querySelector('#w-go'),skip=w.querySelector('#w-skip');
+goBtn.onclick=()=>session?.user?enter():go(t=>msg.textContent=t);
+const dashboard=()=>{showWelcome();w.scrollTop=0};
+setInterval(()=>{const on=!!session?.user;goBtn.textContent=on?'Back to player':'Sign in with Google';skip.hidden=on},300);
 g.onclick=e=>{e.stopPropagation();if(!session?.user)return go(t=>t&&toast(t));menu.hidden=!menu.hidden};
-for(const[t,fn]of[['My playlists',library],['Refresh playlists',()=>go(t=>t&&toast(t))],['Sign out',()=>{signOut();account();showWelcome();toast('Signed out')}]])make('button','',t,menu).onclick=()=>{menu.hidden=true;fn()};
+for(const[t,fn]of[['Dashboard',dashboard],['My playlists',library],['Refresh playlists',()=>go(t=>t&&toast(t))],['Sign out',()=>{signOut();account();showWelcome();toast('Signed out')}]])make('button','',t,menu).onclick=()=>{menu.hidden=true;fn()};
 addEventListener('click',e=>{if(!menu.contains(e.target))menu.hidden=true});
 /* greeting clock and tips carousel */
 const side=document.querySelector('.side'),hi=make('section','card glass','<h4></h4><b class="clock"></b>',side),tips=make('section','card glass','<p></p><div class="dots"></div>',side);side.prepend(hi);

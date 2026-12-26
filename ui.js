@@ -31,7 +31,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input')||e.ctrlKey||e.metaKe
 /* loading skeletons */
 new MutationObserver(()=>{if($('msg').textContent==='Searching…')$('list').innerHTML='<div class="skel"></div>'.repeat(5)}).observe($('msg'),{childList:true});
 const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-setInterval(()=>{const[p,d]=cur?P[cur.src].pos():[0,0];$('t0').textContent=clock(p);$('t1').textContent=clock(d);if(document.activeElement!==$('seek'))$('seek').value=d?p/d*1000:0;
+setInterval(()=>{const[p,d]=cur?P[cur.src].pos():[0,0];$('t0').textContent=clock(p);$('t1').textContent=clock(d);if(!$('seek').matches(':active'))$('seek').value=d?p/d*1000:0;
  $('badge').textContent=playing?'Playing':cur?'Paused':'Stopped';$('badge').classList.toggle('live',playing);$('play').textContent=playing?'Pause':'Play';
  document.querySelectorAll('[data-rpm]').forEach(b=>b.classList.toggle('on',+b.dataset.rpm===rpm));
  $('mute').classList.toggle('on',!+$('vol').value);const saved=favs.some(f=>f[1]===cur?.id);$('fav').textContent=saved?'♥':'♡';$('fav').classList.toggle('on',saved);
