@@ -4,7 +4,7 @@ const T=THREE,G=new T.Group();G.visible=false;S.add(G);
 const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
 const grain=(g,w,h,base,across)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<700;i++){g.strokeStyle=i%3?'rgba(90,38,6,.22)':'rgba(255,205,130,.18)';g.lineWidth=.5+Math.random()*2.5;const p=Math.random()*(across?w:h),j=()=>Math.random()*14-7;g.beginPath();if(across){g.moveTo(p,0);g.bezierCurveTo(p+j(),h*.3,p+j(),h*.7,p+j(),h)}else{g.moveTo(0,p);g.bezierCurveTo(w*.3,p+j(),w*.7,p+j(),w,p+j())}g.stroke()}};
 const std=o=>new T.MeshPhysicalMaterial(o);
-const oak=std({color:0x8c5a3a,map:tex(512,512,g=>grain(g,512,512,'#b9701f')),roughness:.4,clearcoat:.7,clearcoatRoughness:.2,envMapIntensity:.6});
+const oak=std({color:0x744a32,map:tex(512,512,g=>grain(g,512,512,'#b9701f')),roughness:.4,clearcoat:.7,clearcoatRoughness:.2,envMapIntensity:.6});
 const nickel=std({color:0x9b948a,metalness:1,roughness:.3,envMapIntensity:1.2});
 const felt=std({color:0x123d22,roughness:.95});
 const add=(geo,m,x=0,y=0,z=0,p=G)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
@@ -108,12 +108,43 @@ for(const root of[G,P,...S.children.filter(o=>o.geometry?.type==='ExtrudeGeometr
  if(m.metalness===1){m.roughnessMap=age;m.roughness=Math.min(1,m.roughness*1.5);m.needsUpdate=true}
  else if(m.map&&m.clearcoat){m.bumpMap=pores;m.bumpScale=.006;m.needsUpdate=true}});
 }
+/* 80s wooden music centre: record deck on top, radio and speakers in front */
+const H=new T.Group();H.visible=false;S.add(H);
+const hifiKeys=[];
+{
+const wood=std({map:tex(512,512,g=>grain(g,512,512,'#5a2c14')),color:0xc09a86,roughness:.3,clearcoat:1,clearcoatRoughness:.15,envMapIntensity:.5});
+const black=std({color:0x0e0e10,roughness:.45,envMapIntensity:.4}),steel=std({color:0xc9cbce,metalness:1,roughness:.25});
+const b=(w,h,d,x,y,z,m=wood,p=H)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+b(8.4,2.9,6.2,0,-1.6,0);
+for(const x of[-4.05,4.05])b(.3,.7,6.2,x,.2,0);
+for(const z of[-2.95,2.95])b(7.8,.7,.3,0,.2,z);
+add(new T.CylinderGeometry(2.72,2.72,.2,96),black,-1,.1,0,H);add(new T.CylinderGeometry(.05,.05,.4,16),steel,-1,.45,0,H);
+for(const x of[-3.7,3.7])for(const z of[-2.7,2.7])b(.6,.2,.6,x,-3.1,z,black);
+/* speakers: slotted grille and cones */
+const mesh=std({roughness:.6,metalness:.4,map:tex(256,256,g=>{g.fillStyle='#08080a';g.fillRect(0,0,256,256);g.fillStyle='#34343a';for(let y=4;y<256;y+=10)for(let x=4+(y%20?5:0);x<256;x+=10){g.beginPath();g.arc(x,y,2.4,0,7);g.fill()}for(const r of[92,66,28]){g.strokeStyle='#000c';g.lineWidth=9;g.beginPath();g.arc(128,128,r,0,7);g.stroke()}})});
+for(const x of[-3.15,3.15]){b(1.85,.55,.08,x,-.65,3.12,black);b(1.65,.38,.04,x,-.65,3.17,mesh);b(1.85,1.8,.08,x,-2,3.12,black);b(1.65,1.62,.04,x,-2,3.17,mesh)}
+/* centre panel: everything flat is painted, so the lettering stays sharp */
+const panel=std({roughness:.4,envMapIntensity:.3,map:tex(1024,688,g=>{g.fillStyle='#17171a';g.fillRect(0,0,1024,688);g.fillStyle='#050608';g.fillRect(70,50,884,170);
+ g.textAlign='center';g.font='24px sans-serif';g.fillStyle='#9fd8e0';['88','92','96','100','104','108'].forEach((t,i)=>{g.fillText(t,160+i*110,180);for(let n=0;n<5;n++)g.fillRect(130+i*110+n*16,110,3,n?22:40)});g.fillStyle='#ff5a36';g.fillRect(480,70,6,140);g.font='700 70px monospace';g.fillText('88',870,160);
+ g.fillStyle='#e8e8ea';g.font='600 26px sans-serif';[['33 / 45 RPM',190,262],['MUTE',834,262],['TUNER',512,262],['33',130,455],['45',250,455],['START STOP',450,575],['NEXT',700,575]].forEach(([t,x,y])=>g.fillText(t,x,y));
+ g.fillStyle='#000';g.fillRect(230,610,564,52);g.fillStyle='#ddd';g.font='italic 700 32px serif';g.fillText('Vinylogue',512,647)})});
+b(4.2,2.82,.06,0,-1.57,3.13,panel);
+const at=(px,py)=>[(px/1024-.5)*4.2,-.16-py/688*2.82];
+const knob=(px,py,r,act)=>{const[x,y]=at(px,py),k=add(new T.CylinderGeometry(r*.92,r,.24,40),steel.clone(),x,y,3.27,H);k.rotation.x=Math.PI/2;add(new T.BoxGeometry(.03,.02,r*.8),black,0,.13,-r*.5,k);if(act){k.userData.act=act;hifiKeys.push(k)}};
+knob(512,350,.34);knob(130,370,.19,'33');knob(250,370,.19,'45');knob(834,350,.3,'mute');
+for(const[px,t,act]of[[450,'▶❚❚','play'],[700,'▶▶|','next']]){const[x,y]=at(px,505),k=b(.8,.28,.16,x,y,3.24,std({color:0xffffff,roughness:.35,metalness:.5,map:tex(256,90,g=>{g.fillStyle='#b9bcc1';g.fillRect(0,0,256,90);g.fillStyle='#111';g.font='44px sans-serif';g.textAlign='center';g.fillText(t,128,60)})}));k.userData.act=act;hifiKeys.push(k)}
+/* open lid on brass stays */
+const top=new T.Group();top.position.set(0,.55,-3.1);top.rotation.x=-.75;H.add(top);
+b(8.4,4.4,.22,0,2.2,-.15,wood,top);for(const x of[-4.08,4.08])b(.24,4.4,.55,x,2.2,.2,wood,top);b(8.4,.24,.55,0,4.3,.2,wood,top);
+b(2.6,.5,.02,0,2.7,-.02,std({transparent:true,metalness:.8,roughness:.3,map:tex(512,100,g=>{g.fillStyle='#e6d3a8';g.font='600 60px serif';g.textAlign='center';g.fillText('V I N Y L O G U E',256,70)})}),top);
+for(const x of[-3.9,3.9])add(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(x,.5,-1.7),new T.Vector3(x,2,-3.4)),8,.045,10),steel,0,0,0,H);
+}
 /* working buttons and a tone arm that follows the song, on both older models */
 let mode='modern';const modernKeys=keys.slice(),sets={modern:modernKeys},arms={};
-for(const[id,root,metal,y]of[['retro',G,std({color:0xb58a43,metalness:1,roughness:.3}),0],['case',P,std({color:0xd8dadd,metalness:1,roughness:.18}),0]]){
- const list=sets[id]=[];
+for(const[id,root,metal,y]of[['retro',G,std({color:0xb58a43,metalness:1,roughness:.3}),0],['case',P,std({color:0xd8dadd,metalness:1,roughness:.18}),0],['hifi',H,std({color:0xd8dadd,metalness:1,roughness:.2}),0]]){
+ const list=sets[id]=id==='hifi'?hifiKeys:[];
  const label=(t,x,z)=>{const m=add(new T.PlaneGeometry(.9,.22),new T.MeshBasicMaterial({transparent:true,map:tex(256,64,g=>{g.fillStyle='#1c120a';g.fillRect(14,4,228,56);g.fillStyle='#f3e3b8';g.font='600 36px serif';g.textAlign='center';g.fillText(t,128,44)})}),x,y+.012,z,root);m.rotation.x=-Math.PI/2};
- for(const[act,t,x,z,r]of[['play','START STOP',3.45,2.35,.3],['next','NEXT',3.72,.55,.22],['mute','MUTE',3.72,1.4,.22],['33','33',2.15,2.75,.17],['45','45',2.7,2.75,.17]]){
+ for(const[act,t,x,z,r]of[['play','START STOP',3.45,2.35,.3],['next','NEXT',3.72,.25,.22],['mute','MUTE',3.72,1.4,.22],['33','33',2.15,2.75,.17],['45','45',2.7,2.75,.17]].slice(0,id==='hifi'?0:5)){
   add(new T.CylinderGeometry(r+.07,r+.09,.06,32),metal,x,y+.03,z,root);
   const k=add(new T.CylinderGeometry(r,r,.18,32),metal.clone(),x,y+.15,z,root);k.userData.act=act;list.push(k);label(t,x,z+r+.2)}
  add(new T.CylinderGeometry(.42,.48,.3,32),metal,2.9,.15,-1.7,root);
@@ -126,19 +157,19 @@ for(const[id,root,metal,y]of[['retro',G,std({color:0xb58a43,metalness:1,roughnes
 }
 (function follow(){requestAnimationFrame(follow);const A=arms[mode];if(A){A.rotation.y=arm.rotation.y;A.rotation.x=arm.rotation.x}})();
 /* switch between the models: scale, height and floor level for each */
-const models={modern:[null,1,0,-1],retro:[G,.88,.3,-2.71],case:[P,.95,-.35,-1.42]};
+const models={modern:[null,1,0,-1],retro:[G,.88,.3,-2.71],case:[P,.95,-.35,-1.42],hifi:[H,.87,1.15,-3.21]};
 let hidden=[];
 const ui=document.createElement('div');ui.className='model-pick';ui.setAttribute('role','group');ui.setAttribute('aria-label','Player model');
-ui.innerHTML='<button data-m="retro">80s</button><button data-m="case">2000s</button><button data-m="modern">Modern</button>';document.body.append(ui);
-const css=document.createElement('style');css.textContent='.model-pick{position:fixed;z-index:3;top:calc(var(--top,68px) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:99px;background:#121016cc}.model-pick button{padding:5px 14px;border-radius:99px;font-size:12px}.model-pick [aria-pressed=true]{background:#ffffff2b}body[data-view]:not([data-view=player]) .model-pick{display:none}';document.head.append(css);
+ui.innerHTML='<button data-m="retro">60s</button><button data-m="hifi">80s</button><button data-m="case">2000s</button><button data-m="modern">Modern</button>';document.body.append(ui);
+const css=document.createElement('style');css.textContent='.model-pick{position:fixed;z-index:3;top:calc(var(--top,68px) + 10px);left:50%;transform:translateX(-50%);display:flex;gap:2px;width:max-content;padding:3px;border-radius:99px;background:#121016cc}.model-pick button{white-space:nowrap;padding:5px 14px;border-radius:99px;font-size:12px}.model-pick [aria-pressed=true]{background:#ffffff2b}body[data-view]:not([data-view=player]) .model-pick{display:none}';document.head.append(css);
 function use(m){if(!models[m])m='modern';if(m!==mode){
  const[group,scale,y,floor]=models[m],was=mode!=='modern',is=m!=='modern';
- if(is&&!was){hidden=S.children.filter(o=>o!==G&&o!==P&&o!==record&&!o.isLight&&(o.visible||o===lid)&&!o.material?.isShadowMaterial&&(o.isMesh||o.isGroup||o.isLine));hidden.forEach(o=>o.visible=false)}
+ if(is&&!was){hidden=S.children.filter(o=>o!==G&&o!==P&&o!==H&&o!==record&&!o.isLight&&(o.visible||o===lid)&&!o.material?.isShadowMaterial&&(o.isMesh||o.isGroup||o.isLine));hidden.forEach(o=>o.visible=false)}
  if(!is)hidden.forEach(o=>o.visible=true);
  hidden.forEach(o=>o.traverse(c=>c.layers.set(is?1:0))); /* hidden parts must not catch taps */
  keys.length=0;keys.push(...sets[m]);window.armView=arms[m];
  S.children.forEach(o=>{if(o.material?.isShadowMaterial)o.position.y=floor});
- G.visible=group===G;P.visible=group===P;lid.scale.setScalar(is?1e-6:1);S.scale.setScalar(scale);S.position.y=y;mode=m}
+ G.visible=group===G;P.visible=group===P;H.visible=group===H;lid.scale.setScalar(is?1e-6:1);S.scale.setScalar(scale);S.position.y=y;mode=m}
  ui.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));try{localStorage.setItem('model',m)}catch{}}
 ui.onclick=e=>{const b=e.target.closest('button');if(b)use(b.dataset.m)};
 let saved='modern';try{saved=localStorage.getItem('model')||saved}catch{}use(saved);
