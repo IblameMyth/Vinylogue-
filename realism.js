@@ -1,5 +1,6 @@
 /* Realism pass for the turntable: lighting, materials and small hardware */
 (()=>{
+const TAU=Math.PI*2;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 /* photo-studio reflections: dim room with soft boxes and strip lights */
 const env=new THREE.Scene();env.background=new THREE.Color(0x26242a);
@@ -115,6 +116,7 @@ for(const x of[-3.9,3.9])for(const z of[-2.8,2.8]){put3(new THREE.CylinderGeomet
 
 /* finish pass: polished hardware, satin trim, soft contact shadows, feet and arm rest */
 (()=>{
+const TAU=Math.PI*2;
 Object.assign(metal,{roughness:.26,envMapIntensity:1.45});metal.color.set(0xe6e7ea);
 const trim=new THREE.MeshStandardMaterial({color:0x9a958c,metalness:1,roughness:.24,envMapIntensity:1.3});
 S.traverse(o=>{if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.color?.getHex()===0xb9a6ff)o.material=trim});
