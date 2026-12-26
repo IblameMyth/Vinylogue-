@@ -154,7 +154,7 @@ R.domElement.ondragover=e=>e.preventDefault();
 R.domElement.ondrop=e=>{e.preventDefault();busy&&put(busy);busy=null};
 async function setPlay(on){if(!cur)return panel('crate');try{await P[cur.src][on?'play':'pause']();playing=on;if(on)parked=false;$('play').textContent=on?'Pause':'Play'}catch(e){say(e.message);panel('crate')}}
 async function put(t){if(!t)return panel('crate');try{if(cur)await P[cur.src].pause();playing=false;cur=t;if(t.src!=='youtube')$('yt').style.display='none';await P[t.src].load(t);
- record.visible=true;record.position.y=2.2;paintLabel(t);$('title').textContent=t.title;$('artist').textContent=t.artist;
+ record.visible=true;record.position.y=2.2;paintLabel(t);dispatchEvent(new Event('newrecord'));$('title').textContent=t.title;$('artist').textContent=t.artist;
  const drop=()=>{record.position.y+=(.25-record.position.y)*.18;if(record.position.y>.26)requestAnimationFrame(drop);else record.position.y=.25};drop();
  if(innerWidth<760)panel();await setPlay(true)}catch(e){say(e.message);panel('crate')}}
 function next(){if(crate.length)put(crate[(crate.indexOf(cur)+1)%crate.length])}

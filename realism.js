@@ -96,12 +96,11 @@ const ways=[
  ['#6b2bbf','#ff4fa3','#2de2e6']
 ];
 const recipes=ways.flatMap(w=>Object.keys(patterns).map(k=>patterns[k](w)));
-let tex=null,cur=-1,next=1;const seen=new Map();
+let tex=null,cur=-1,next=1;
 const wear=i=>{if(i===cur)return;cur=i;tex?.dispose();const art=paint(recipes[i]),[r,g,b]=art.getContext('2d').getImageData(1010,512,1,1).data;wax.color.setRGB(r/255,g/255,b/255);wax.emissive.copy(wax.color).multiplyScalar(.14);tex=new THREE.CanvasTexture(art);tex.anisotropy=R.capabilities.getMaxAnisotropy();face.material.uniforms.art.value=tex};
 wear(0);
-const titleEl=document.getElementById('title');
-new MutationObserver(()=>{const t=titleEl.textContent;if(t==='Pick a record')return;
- let i=seen.get(t);if(i===undefined){i=next++*11%recipes.length;if(i===cur)i=next++*11%recipes.length;seen.set(t,i)}wear(i)}).observe(titleEl,{childList:true,subtree:true,characterData:true});
+/* a new pressing every time a record is put on, even if the song is one you have heard */
+addEventListener('newrecord',()=>wear(next++*11%recipes.length));
 labelMat.color.set(0xc8c8c8);labelMat.roughness=.9;
 
 const put3=(geo,m,x,y,z,p=S)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
