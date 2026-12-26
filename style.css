@@ -71,3 +71,6 @@ header b{background:linear-gradient(90deg,#fff,var(--hot),#62dcff,#fff) 0/300%;-
 .steps{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:0;list-style-position:inside}details{width:100%;max-width:520px;text-align:left}summary{cursor:pointer}
 button.me{padding-left:38px;background:var(--pic) 8px center/24px 24px no-repeat}.menu{position:fixed;top:70px;left:calc(50% + 60px);z-index:5;border-radius:16px;padding:6px;display:flex;flex-direction:column;background:#17131f}
 .clock{font-size:30px;font-weight:500}.dots{display:flex;gap:6px;margin-top:8px}.dot{width:8px;height:8px;padding:0;background:#fff3}.dot.on{background:var(--hot);width:20px}
+
+/* open panel always sits above the side cards */
+.panel.on{z-index:4;background:#121016}

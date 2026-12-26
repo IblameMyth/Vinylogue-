@@ -65,3 +65,6 @@ w.addEventListener('scroll',spy,{passive:true});spy();
 (()=>{const songs=document.querySelector('.dock [data-p]'),b=document.createElement('button');b.className='pl-btn';b.textContent='Playlists';songs.after(b);
 b.onclick=()=>{if($('crate').classList.contains('on')&&!$('pls').hidden)return panel(null);library()};
 songs.addEventListener('click',()=>showTab('list'))})();
+/* hide the right-hand cards while the song or playlist panel is open (does not depend on CSS) */
+(()=>{const panelEl=$('crate'),right=document.querySelector('.side.right'),update=()=>right.hidden=panelEl.classList.contains('on');
+new MutationObserver(update).observe(panelEl,{attributes:true,attributeFilter:['class']});update()})();
