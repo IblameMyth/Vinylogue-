@@ -97,7 +97,7 @@ R.domElement.onpointerdown=e=>{R.domElement.setPointerCapture(e.pointerId);onRec
  const base={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,sec:0};
  if(hit(fader)){drag={...base,type:'fader'};return}
  if(hit(tab)){drag={...base,type:'lid'};return}
- if(hit(arm)){armDrag=arm.rotation.y;drag={...base,type:'arm'};return}
+ if(hit(window.armView||arm)){armDrag=arm.rotation.y;drag={...base,type:'arm'};return}
  const k=ray.intersectObjects(keys)[0];if(k){const a=k.object.userData.act;if(a==='play')cur?setPlay(!playing):crate[0]&&put(crate[0]);else if(a==='next')$('next').click();else if(a==='mute')$('mute').click();else if(+a!==rpm)$('speed').click();k.object.position.y-=.05;setTimeout(()=>k.object.position.y+=.05,120);return}
  drag={...base,type:onRecord(e)?'record':'orbit',a:angle(e)}};
 R.domElement.onpointermove=e=>{if(!drag)return;
