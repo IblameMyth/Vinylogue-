@@ -23,9 +23,23 @@ S.traverse(o=>{if(o.isMesh&&o.geometry===bodyGeo)o.material=[
 /* brushed aluminium everywhere the shared metal is used */
 Object.assign(metal,{roughnessMap:brush,roughness:.45,metalness:1,envMapIntensity:1.1});metal.color.set(0xd4d6da);metal.needsUpdate=true;
 for(const k of keys){k.material.metalness=1;k.material.roughness=.3}
+/* pressed vinyl: lead-in, track bands, dead wax; reflections stay still while it spins */
+const TAU=Math.PI*2,ringAt=(g,r,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(1024,1024,r,0,TAU);g.stroke()};
+const press=make(2048,2048,g=>{g.fillStyle='#0a0a0b';g.fillRect(0,0,2048,2048);
+ for(let r=420,v=14;r<988;r+=2.4){v=Math.max(7,Math.min(30,v+(Math.random()-.5)*7));ringAt(g,r,1.2,`rgb(${v+9},${v+9},${v+11})`)}
+ for(const r of[548,671,790,884])ringAt(g,r,9,'#050506');
+ for(const r of[372,388,405])ringAt(g,r,1.5,'#242427');
+ ringAt(g,1000,3,'#2c2c30');ringAt(g,1016,14,'#141416')},1);
+grooves.dispose();
+/* fixed light fans over the grooves */
+const sheen=make(1024,1024,g=>{const c=g.createConicGradient(0,512,512);
+ for(const[p,a]of[[0,0],[.08,.05],[.12,.3],[.16,.05],[.25,0],[.5,0],[.58,.04],[.62,.22],[.66,.04],[.75,0],[1,0]])c.addColorStop(p,`rgba(215,225,255,${a})`);
+ g.fillStyle=c;g.fillRect(0,0,1024,1024);
+ for(let r=185;r<500;r+=2){g.strokeStyle=`rgba(0,0,0,${Math.random()*.6})`;g.lineWidth=1;g.beginPath();g.arc(512,512,r,0,TAU);g.stroke()}},1);
+const fan=new THREE.Mesh(new THREE.RingGeometry(.94,2.54,128),new THREE.MeshBasicMaterial({map:sheen,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+fan.rotation.x=-Math.PI/2;fan.position.set(-1,.331,0);S.add(fan);
 /* glossy vinyl with fine grooves */
-grooves.anisotropy=R.capabilities.getMaxAnisotropy();
-face.material=new THREE.MeshPhysicalMaterial({map:grooves,bumpMap:grooves,bumpScale:.012,roughness:.3,metalness:.25,clearcoat:.7,clearcoatRoughness:.22,envMapIntensity:.7});
+face.material=new THREE.MeshPhysicalMaterial({map:press,bumpMap:press,bumpScale:.008,roughness:.34,metalness:.2,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.55});
 labelMat.color.set(0xc8c8c8);labelMat.roughness=.9;
 
 const put3=(geo,m,x,y,z,p=S)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};

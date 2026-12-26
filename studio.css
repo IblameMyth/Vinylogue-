@@ -57,3 +57,11 @@
 @media(min-width:1200px){.dock .search{flex:1 1 90px;min-width:90px}}
 @media(min-width:1200px){.dock #vol{width:64px}}
 @media(min-width:1200px) and (max-width:1599px){.dock #mute{display:none}.dock .search{min-width:150px}}
+
+#now{display:none!important}
+/* dashboard fix: drop the oval gloss, tidy tiles */
+.bb .card::after,.bb .tile::after,.bb>.k::after{display:none!important}
+.bb>.k h4{margin:0 0 10px}
+.k summary{list-style:none;cursor:pointer;padding:8px 12px;margin-bottom:6px;border-radius:12px;background:#ffffff14}
+.k summary::-webkit-details-marker{display:none}
+.k details{border:0;background:none;padding:0}

@@ -14,26 +14,18 @@ const hr=new Date().getHours(),now=new Date();
 const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),lead=new Date(now.getFullYear(),now.getMonth(),1).getDay();
 const html=(...a)=>card(...a).outerHTML;
 const dash=mk('kit',
-/* Godly: hero, call to action, footer */
 html('s4 hero-k','',`<h2>Good ${hr<12?'morning':hr<17?'afternoon':'evening'}</h2><p class="type"></p>`)+
-html('s2 cta','Drop the needle','<button class="liquid neon" data-a="start">Open the player</button>')+
-/* Figma set: profile chip, mood chips, progress bar */
 html('s2','', '<div class="who"><i>♪</i><b>Listener</b><small class="badge">Idle</small></div><div class="prog"><u></u></div><small>Track progress</small>')+
 html('s4','Pick a mood','<div class="chips">'+['Romantic','Lo-fi','Jazz','90s hits','Party','Sufi'].map(m=>`<button class="chip" data-s="${m} songs">${m}</button>`).join('')+'</div>')+
-/* Dribbble set: art card, waveform, day streak */
 html('s2 art','Now on deck','<div class="disc"></div><p class="nt"></p>')+
-html('s2','Waveform','<div class="wave">'+'<s></s>'.repeat(24)+'</div>')+
-/* Shuffle: stat card, sliding tabs, empty state */
-html('s2 stat','Day streak','<b class="num streak">0</b>')+
 html('s4','Recently spun','<div class="tabs-k"><em></em><button data-t="0">List</button><button data-t="1">Stack</button></div><div class="recent-k"></div>')+
-/* opensourceui: iPod, clock, calendar */
+html('s2','Waveform','<div class="wave">'+'<s></s>'.repeat(24)+'</div>')+
 html('s4 ipod','','<div class="screen"><b class="nt"></b><span class="badge">Idle</span></div><div class="wheel"><button data-p="prev">⏮</button><button data-p="play">⏯</button><button data-p="next">⏭</button></div>')+
 html('s2 clock','Clock','<div class="face"><i class="h"></i><i class="m"></i><i class="sec"></i></div>')+
 html('s2 cal',now.toLocaleString('en',{month:'long'}),'<div>'+'<span></span>'.repeat(lead)+Array.from({length:days},(_,i)=>`<span class="${i+1===now.getDate()?'on':''}">${i+1}</span>`).join('')+'</div>')+
-/* Magic UI: number ticker, marquee, ripple button */
-html('s4 stat','Songs started','<b class="num plays">0</b>')+
+html('s2 stat','Day streak','<b class="num streak">0</b>')+
+html('s2 stat','Songs started','<b class="num plays">0</b>')+
 html('s6 mq','',`<div><span>${'Kishore Kumar ♫ Lata Mangeshkar ♫ A.R. Rahman ♫ Arijit Singh ♫ '.repeat(2)}</span></div>`)+
-/* Lapa: steps, FAQ (the bento grid itself is the third) */
 html('s3','How it works','<ol><li>Search a song</li><li>Drop the needle</li><li>Save what you love</li></ol>')+
 html('s3','Questions','<details><summary>Can I play my own files?</summary>Yes, use “Add from this device”.</details><details><summary>Where are saved songs?</summary>Open the Saved tab.</details>')+
 html('s6 foot','','<small>Vinyl Room</small><button class="chip ripple-k" data-a="start">Start listening</button>'));

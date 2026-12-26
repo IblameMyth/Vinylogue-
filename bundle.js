@@ -408,7 +408,7 @@ const w=make('div','welcome',`<div class="w-in">
 <h1>Your music, on vinyl</h1><p class="lead">Spin <b id="rot">Bollywood classics</b> on a deck you can touch.</p>
 <div class="cta"><button id="w-go" class="main glow">Sign in with Google</button><button id="w-skip">Continue without signing in</button></div><p id="w-msg" role="status"></p>
 <div class="w-mq"><div>${'<span>Jazz ♫ Lo-fi ♫ Romantic ♫ Party ♫ 90s ♫ Retro ♫ </span>'.repeat(2)}</div></div>
-<div class="bento">${[['◉','A real deck','Drop the needle, scratch the record and close the lid.'],['☾','Sleep timer','The music stops while you drift off.']].map(([i,t,d])=>`<section class="card glass"><i>${i}</i><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
+<div class="bento"></div>
 <a href="privacy.html">Privacy policy</a></div>`);
 const msg=w.querySelector('#w-msg'),enter=()=>{w.classList.add('gone');setTimeout(()=>w.hidden=true,500)},showWelcome=()=>{w.hidden=false;w.classList.remove('gone')};
 let n=0;setInterval(()=>{const r=w.querySelector('#rot');r.textContent=['Bollywood classics','late night jazz','your own playlists','90s hits'][++n%4];r.classList.remove('gen');void r.offsetWidth;r.classList.add('gen')},2400);
@@ -514,7 +514,7 @@ nav.addEventListener('pointermove',e=>{if(sliding)nav.firstChild.style.transform
 nav.addEventListener('pointerup',e=>{if(sliding){sliding=false;show(ids[at(e)])}});
 nav.addEventListener('pointercancel',()=>{sliding=false;mark(document.body.dataset.view)});
 /* welcome page navigation */
-const w=document.querySelector('.welcome'),parts=[['Home','.hero'],['Features','.bento .card']].map(([t,s])=>[t,w.querySelector(s)]);
+const w=document.querySelector('.welcome'),parts=[['Home','.hero'],['Features','.bento .card']].map(([t,s])=>[t,w.querySelector(s)]).filter(p=>p[1]);
 const wn=document.createElement('nav');wn.className='w-nav';wn.setAttribute('aria-label','Welcome sections');w.append(wn);
 parts.forEach(([t,el])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>el.scrollIntoView({behavior:'smooth',block:'center'});wn.append(b)});
 const spy=()=>{let i=0;parts.forEach(([,el],n)=>{if(el.getBoundingClientRect().top<innerHeight*.55)i=n});if(w.scrollTop+w.clientHeight>=w.scrollHeight-4)i=parts.length-1;[...wn.children].forEach((b,n)=>b.classList.toggle('on',n===i))};
