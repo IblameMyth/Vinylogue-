@@ -348,6 +348,19 @@ if(R.outputEncoding===T.sRGBEncoding)for(const root of[G,P,H])root.traverse(o=>{
   else if(m.map&&m.clearcoat&&plinth){borrow(m,plinth);m.map.encoding=plinth.map.encoding;m.map.needsUpdate=true;m.color.set(tint);
    m.roughness=plinth.roughness;m.clearcoat=plinth.clearcoat;m.clearcoatRoughness=plinth.clearcoatRoughness}
   m.needsUpdate=true});}
+/* rounded, bevelled edges on every solid block of the older decks */
+for(const root of[G,P,H])root.traverse(o=>{const p=o.geometry?.parameters;if(!o.isMesh||o.geometry.type!=='BoxGeometry'||Math.min(p.width,p.height,p.depth)<.1)return;
+ const{width:w,height:h,depth:d}=p,rad=Math.min(.09,Math.min(w,h,d)*.32),g=new T.BoxGeometry(w,h,d,8,8,8);
+ const pos=g.attributes.position,nor=g.attributes.normal,uv=g.attributes.uv,old=o.geometry.attributes.uv;
+ /* crowd the grid lines into the bevel; f runs from -1 to 1 across a side of half-length a */
+ const bend=(f,a)=>{const s=Math.sign(f),t=Math.abs(f),q=a-rad;return s*(t<=.25?t*4*q:q+(t-.25)/.75*rad)};
+ const sides=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]],v=new T.Vector3(),c=new T.Vector3(),half=[w/2,h/2,d/2];
+ for(let i=0;i<pos.count;i++){const face=Math.floor(i/81),[fw,fh]=sides[face];let um=0,vm=0;for(let j=face*4;j<face*4+4;j++){um=Math.max(um,old.getX(j));vm=Math.max(vm,old.getY(j))}
+  uv.setXY(i,um*(bend(uv.getX(i)*2-1,fw/2)/fw+.5),vm*(bend(uv.getY(i)*2-1,fh/2)/fh+.5));
+  v.set(...[pos.getX(i),pos.getY(i),pos.getZ(i)].map((x,n)=>bend(x/half[n],half[n])));
+  c.set(...[v.x,v.y,v.z].map((x,n)=>Math.max(rad-half[n],Math.min(half[n]-rad,x))));
+  v.sub(c).normalize();nor.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(rad).add(c);pos.setXYZ(i,v.x,v.y,v.z)}
+ g.parameters.widthSegments=g.parameters.heightSegments=g.parameters.depthSegments=8;o.geometry=g});
 const held=[];for(const root of[G,P,H])root.traverse(o=>{if(o.isMesh&&o.material.color)held.push([o,o.material,o.material.color.clone(),o.material.emissive?.clone()])});
 const keep=()=>{for(const[o,m,c,e]of held){o.material=m;m.color.copy(c);if(e)m.emissive.copy(e)}};
 /* re-applied right before every frame is drawn, so nothing can get in after it */
