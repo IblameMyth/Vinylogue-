@@ -419,3 +419,42 @@ header,.dock{border-radius:99px!important}
 .welcome .bb .tile:hover,.welcome .kit .card:hover{border-color:#62dcff!important;box-shadow:var(--edge),0 0 28px #ff4fa366!important}
 @media(max-width:760px){.welcome .bb>.b-hero{padding:22px!important}.welcome .bb>.b-hero>.hero{position:static!important;width:100%!important;translate:none!important;order:-1}}
 
+
+/* ===== phones: cabinet theme for the sheets, bars and account key ===== */
+.m-view{display:none}
+@media(max-width:760px){
+:root{--grain:repeating-linear-gradient(178deg,#0000 0 9px,#00000030 10px 11px,#0000 12px 23px,#ffcf8a14 25px 27px,#0000 29px 37px,#00000026 39px 42px);--cab:var(--grain),linear-gradient(165deg,var(--w1,#3a2a21),var(--w2,#15100d));--brass:linear-gradient(180deg,var(--m1,#e4d6bf),var(--m2,#77685a))}
+/* account key shows the name again */
+header button#g#g.me{font-size:13px!important;max-width:120px;min-width:0;padding:8px 12px;text-overflow:ellipsis}
+/* song and saved sheet */
+:is(#th#th#th,.panel){background:var(--cab)!important;border:3px solid var(--m2,#77685a)!important;box-shadow:0 0 0 1px var(--m1,#e4d6bf),inset 0 3px 14px #0008!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#f7ecd8}
+:is(#th#th#th,.panel) :is(.search,input:not([type=range]):not([type=file])){background:#0b0705b3!important;border:1px solid var(--m2,#77685a)!important;border-radius:10px!important;box-shadow:inset 0 2px 5px #000!important;color:#f7ecd8}
+:is(#th#th#th,.panel) .search input#q{border:0!important;box-shadow:none!important;background:none!important}
+.panel .track{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.panel .track .disc{flex:none;width:44px;height:44px}
+.panel .track>span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+:is(#th#th#th,.panel) input::placeholder{color:#f7ecd899}
+:is(#th#th#th,.panel) #msg{color:#e4d6bf}
+:is(#th#th#th,.panel) #go{background:var(--brass)!important;color:#1d1008!important;border:1px solid #6b5a3c!important;border-radius:8px!important;box-shadow:0 4px 0 #5f4c2c,0 8px 10px #0008,inset 0 1px #fff8!important;animation:none;margin-bottom:14px}
+:is(#th#th#th,.panel) .track{background:#0b070580!important;border:1px solid #e4d6bf40!important;border-radius:10px!important;box-shadow:none!important;color:#f7ecd8!important;margin-bottom:6px}
+:is(#th#th#th,.panel) .file{display:block;width:max-content;margin:12px 0;background:linear-gradient(180deg,#fffaf0,#d9cbaa)!important;color:#241608!important;border-radius:6px 6px 9px 9px;box-shadow:0 5px 0 #7d6a47,0 8px 10px #0008}
+/* mini player */
+body :is(#th#th#th,.m-mini){background:var(--cab)!important;border:2px solid var(--m2,#77685a)!important;border-radius:12px!important;box-shadow:0 0 0 1px var(--m1,#e4d6bf),0 8px 16px #0009!important;color:#f7ecd8}
+body .m-mini button:is(#th#th#th,.main){background:linear-gradient(180deg,#d8463a,#8d150f)!important;color:#fff!important;border-radius:8px!important;box-shadow:0 3px 0 #5a0d09!important;animation:none;min-height:36px}
+/* bottom bar: keys sit inside the plate, the open tab stays pressed */
+:root{--nav:calc(72px + env(safe-area-inset-bottom,0px))}
+body :is(#th#th#th,.m-nav){background:var(--cab)!important;border:0!important;border-top:3px solid var(--m2,#77685a)!important;border-radius:0!important;backdrop-filter:none!important;gap:6px;padding:7px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+body .m-nav button:is(#th#th#th,button){min-height:0;height:100%;margin:0}
+body .m-nav button:is(#th#th#th,[aria-current]){background:var(--brass)!important;transform:translateY(3px);box-shadow:0 2px 0 #5f4c2c,inset 0 3px 6px #0006!important}
+.m-nav>i{display:none}
+/* view and lid keys for the player */
+.m-view{display:flex;gap:10px;position:fixed;z-index:2;right:12px;top:calc(var(--top) + 54px)}
+.m-view button{min-height:36px;padding:6px 12px;font-size:12px;background:linear-gradient(180deg,#fffaf0,#d9cbaa);color:#241608;border-radius:6px 6px 9px 9px;box-shadow:0 4px 0 #7d6a47,0 6px 8px #0008}
+body[data-view]:not([data-view=player]) .m-view,body:has(.plpage:not([hidden])) .m-view{display:none}
+}
+/* phones: skip the effects that are costly to redraw */
+@media(max-width:760px),(pointer:coarse){
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#ambient{display:none}
+.th-main,.beam,.marquee div,header b{animation:none!important}
+}
